@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix BALDTRENDS",
+  "description": "Discover what\u0027s trending worldwide, viral internet culture, famous personalities, real-world news, and AI-powered explanations without needing social media accounts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

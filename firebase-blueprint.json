@@ -1,0 +1,140 @@
+{
+  "entities": {
+    "SavedItem": {
+      "title": "SavedItem",
+      "description": "A trend, news story, personality, meme, or AI explanation bookmarked by the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of owner" },
+        "itemType": { "type": "string", "enum": ["TREND", "NEWS", "PERSON", "MEME", "EXPLANATION"] },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "source": { "type": "string" },
+        "platform": { "type": "string" },
+        "country": { "type": "string" },
+        "url": { "type": "string" },
+        "content": { "type": "string" },
+        "dataFreshness": { "type": "string" },
+        "verifiedSource": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "itemType", "title", "subtitle", "source", "platform", "country", "url", "content", "dataFreshness", "verifiedSource", "createdAt", "updatedAt"]
+    },
+    "SearchHistoryEntry": {
+      "title": "SearchHistoryEntry",
+      "description": "A universal search query saved to the user's history.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "query": { "type": "string" },
+        "category": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "query", "category", "createdAt", "updatedAt"]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "User appearance, country, and notification preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "themeMode": { "type": "string", "enum": ["OLED_BLACK", "REGULAR_DARK", "LIGHT", "SYSTEM"] },
+        "selectedCountry": { "type": "string" },
+        "compareCountry": { "type": "string" },
+        "notifyViral": { "type": "boolean" },
+        "notifyBreaking": { "type": "boolean" },
+        "notifyRegional": { "type": "boolean" },
+        "notifyPersonalities": { "type": "boolean" },
+        "notifySaved": { "type": "boolean" },
+        "notifyBriefing": { "type": "boolean" },
+        "briefingHour": { "type": "integer" },
+        "briefingMinute": { "type": "integer" },
+        "quietStartHour": { "type": "integer" },
+        "quietEndHour": { "type": "integer" },
+        "frequency": { "type": "string", "enum": ["REALTIME", "HOURLY", "DAILY"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "themeMode", "selectedCountry", "compareCountry", "notifyViral", "notifyBreaking", "notifyRegional", "notifyPersonalities", "notifySaved", "notifyBriefing", "briefingHour", "briefingMinute", "quietStartHour", "quietEndHour", "frequency", "updatedAt"]
+    },
+    "AlertRecord": {
+      "title": "AlertRecord",
+      "description": "A real trend alert or daily briefing log entry stored for the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "notifType": { "type": "string", "enum": ["VIRAL", "BREAKING", "REGIONAL", "PERSONALITY", "SAVED_TOPIC", "BRIEFING"] },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "source": { "type": "string" },
+        "country": { "type": "string" },
+        "url": { "type": "string" },
+        "readFlag": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "notifType", "title", "body", "source", "country", "url", "readFlag", "createdAt", "updatedAt"]
+    },
+    "FeedbackReport": {
+      "title": "FeedbackReport",
+      "description": "User feedback or bug report submitted to BaldToaster.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "reportType": { "type": "string", "enum": ["FEEDBACK", "BUG", "DATA_ISSUE"] },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "appVersion": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "REVIEWED", "RESOLVED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "reportType", "subject", "message", "appVersion", "status", "createdAt", "updatedAt"]
+    },
+    "CustomApiSource": {
+      "title": "CustomApiSource",
+      "description": "User-saved custom news feed or API endpoint synced to their Google account. Secret API keys are never stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "url": { "type": "string" },
+        "format": { "type": "string", "enum": ["AUTO", "JSON", "RSS"] },
+        "authHeaderName": { "type": "string" },
+        "authHeaderPrefix": { "type": "string" },
+        "requiresKey": { "type": "boolean" },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "url", "format", "authHeaderName", "authHeaderPrefix", "requiresKey", "enabled", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/saved_items/{itemId}": {
+      "schema": { "$ref": "#/entities/SavedItem" },
+      "description": "User-isolated bookmarked trends, news, people, memes, and AI explanations."
+    },
+    "/users/{userId}/search_history/{entryId}": {
+      "schema": { "$ref": "#/entities/SearchHistoryEntry" },
+      "description": "User-isolated universal search history."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "User appearance, country, and notification settings."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/AlertRecord" },
+      "description": "Real fetched trend alerts and daily briefing logs."
+    },
+    "/users/{userId}/custom_apis/{apiId}": {
+      "schema": { "$ref": "#/entities/CustomApiSource" },
+      "description": "User-isolated custom API and feed definitions synced across devices (no raw secret keys)."
+    },
+    "/feedback_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/FeedbackReport" },
+      "description": "Feedback and bug reports visible to the submitting user and verified developer admins."
+    }
+  }
+}

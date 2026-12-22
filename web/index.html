@@ -1,0 +1,2372 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="oled">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BALDTRENDS — Global Trend Intelligence (Web)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --sidebar-w: 248px;
+      --bottom-h: 68px;
+      --verified: #22c55e;
+      --inferred: #f59e0b;
+      --unavailable: #ef4444;
+    }
+
+    html[data-theme="oled"] {
+      --bg: #000000;
+      --surface: #0b0e14;
+      --surface-2: #121722;
+      --surface-3: #1a2130;
+      --border: #232c3d;
+      --text: #f8fafc;
+      --text-muted: #a1afc4;
+      --primary: #2dd4bf;
+      --primary-ink: #042f2e;
+      --primary-soft: rgba(45, 212, 191, 0.14);
+      --secondary: #818cf8;
+      --secondary-soft: rgba(129, 140, 248, 0.14);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #11141b;
+      --surface: #181d27;
+      --surface-2: #202735;
+      --surface-3: #2a3345;
+      --border: #323c50;
+      --text: #f1f5f9;
+      --text-muted: #a3b1c6;
+      --primary: #2dd4bf;
+      --primary-ink: #042f2e;
+      --primary-soft: rgba(45, 212, 191, 0.16);
+      --secondary: #818cf8;
+      --secondary-soft: rgba(129, 140, 248, 0.16);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-2: #edf1f7;
+      --surface-3: #e2e8f0;
+      --border: #d5dde8;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #0f766e;
+      --primary-ink: #ffffff;
+      --primary-soft: rgba(15, 118, 110, 0.12);
+      --secondary: #4f46e5;
+      --secondary-soft: rgba(79, 70, 229, 0.12);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Desktop Sidebar Rail */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px 18px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #062120;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 18px;
+      letter-spacing: 0.4px;
+      line-height: 1.1;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .nav-btn:hover { background: var(--surface-2); color: var(--text); }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); }
+    .nav-btn .ico { width: 20px; text-align: center; font-size: 16px; }
+
+    .nav-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 10px 8px;
+    }
+
+    .sidebar-foot {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      font-size: 12px;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 28px 32px 104px;
+      max-width: 1120px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .mobile-topbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--bottom-h);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      z-index: 50;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0 4px env(safe-area-inset-bottom, 0px);
+    }
+
+    .bottom-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 600;
+      min-width: 56px;
+      min-height: 48px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .bottom-btn.active { color: var(--primary); }
+    .bottom-btn .ico { font-size: 18px; line-height: 1; }
+
+    /* Typography & Section Headers */
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(24px, 3vw, 32px);
+      line-height: 1.2;
+    }
+
+    .page-sub {
+      margin: 6px 0 0;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 32px 0 16px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 19px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-head h2::before {
+      content: '';
+      width: 4px;
+      height: 18px;
+      border-radius: 4px;
+      background: var(--primary);
+      display: inline-block;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(129, 140, 248, 0.34), transparent 55%),
+        radial-gradient(circle at 12% 90%, rgba(45, 212, 191, 0.28), transparent 50%),
+        var(--surface-2);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero h2 {
+      margin: 12px 0 8px;
+      font-family: var(--font-display);
+      font-size: clamp(21px, 2.8vw, 28px);
+      line-height: 1.25;
+      max-width: 640px;
+    }
+
+    .hero p {
+      margin: 0 0 20px;
+      color: var(--text-muted);
+      max-width: 620px;
+      font-size: 14.5px;
+      line-height: 1.6;
+    }
+
+    /* Controls */
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 10px 16px;
+      min-height: 44px;
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.08s ease, opacity 0.14s ease, background 0.14s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: var(--primary-ink); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-ghost { background: transparent; color: var(--primary); padding: 8px 10px; min-height: 36px; }
+    .btn-danger { background: rgba(239, 68, 68, 0.14); color: var(--unavailable); border-color: rgba(239, 68, 68, 0.3); }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 15px;
+      min-height: 40px;
+      border-radius: 999px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .input, .textarea, .select {
+      flex: 1;
+      min-width: 200px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-family: var(--font-body);
+      font-size: 14.5px;
+      outline: none;
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--primary);
+    }
+
+    .textarea { min-height: 92px; resize: vertical; }
+
+    /* Cards & Grids */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+      gap: 18px;
+    }
+
+    .grid-platforms {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(164px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.14s ease;
+    }
+
+    .card:hover { border-color: rgba(45, 212, 191, 0.45); }
+    .card.saved { border-color: rgba(45, 212, 191, 0.55); }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .card-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      line-height: 1.45;
+      margin-top: auto;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      margin-top: 2px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .suggest-box {
+      background: var(--surface-elev, var(--surface));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin: -4px 0 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+    }
+    .suggest-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 14px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      color: var(--text);
+      text-align: start;
+      cursor: pointer;
+      font: inherit;
+      font-size: 14px;
+    }
+    .suggest-row:last-child { border-bottom: 0; }
+    .suggest-row:hover { background: rgba(45, 212, 191, 0.10); }
+    .suggest-row.fix { color: var(--accent, #2dd4bf); font-weight: 600; }
+    .suggest-fill {
+      background: transparent;
+      border: 0;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px 10px;
+      font-size: 14px;
+      border-radius: 8px;
+    }
+    .suggest-fill:hover { background: rgba(148, 163, 184, 0.16); color: var(--text); }
+    .did-you-mean {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      background: rgba(45, 212, 191, 0.12);
+      color: var(--text);
+      cursor: pointer;
+      font: inherit;
+      font-size: 14px;
+    }
+
+    .lang-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(12px);
+    }
+    .lang-modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .lang-opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(148, 163, 184, 0.06);
+      color: var(--text);
+      cursor: pointer;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: start;
+    }
+    .lang-opt.active {
+      border: 2px solid var(--accent, #2dd4bf);
+      background: rgba(45, 212, 191, 0.14);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.2px;
+      line-height: 1.25;
+    }
+
+    .badge-live { background: rgba(34, 197, 94, 0.15); color: var(--verified); }
+    .badge-info { background: var(--secondary-soft); color: var(--secondary); }
+    .badge-primary { background: var(--primary-soft); color: var(--primary); }
+    .badge-warn { background: rgba(245, 158, 11, 0.16); color: var(--inferred); }
+
+    .platform-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-family: var(--font-body);
+    }
+
+    .platform-tile:hover { border-color: var(--primary); }
+    .platform-tile .p-icon { font-size: 20px; }
+    .platform-tile .p-name { font-weight: 700; font-size: 14px; }
+    .platform-tile .p-tag { font-size: 11.5px; color: var(--text-muted); }
+
+    .notice {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--secondary);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .notice.warn { border-left-color: var(--inferred); }
+    .notice.err { border-left-color: var(--unavailable); color: var(--text); }
+
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .profile-thumb {
+      width: 110px;
+      height: 110px;
+      border-radius: 18px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      flex-shrink: 0;
+    }
+
+    .profile-body { flex: 1; min-width: 220px; }
+
+    .ai-output {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      white-space: pre-wrap;
+      font-size: 14.5px;
+      line-height: 1.7;
+    }
+
+    .map-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .region-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      color: var(--text);
+      text-align: left;
+      font-family: var(--font-body);
+    }
+
+    .region-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .empty {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .skeleton {
+      height: 124px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite linear;
+      border: 1px solid var(--border);
+    }
+
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to { background-position: -200% 0; }
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+
+    .theme-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      font-family: var(--font-body);
+    }
+
+    .theme-card.active { border-color: var(--primary); }
+
+    .swatch {
+      width: 44px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      padding: 4px;
+    }
+
+    .swatch-in { width: 100%; height: 100%; border-radius: 4px; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      background: var(--surface-3);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; }
+
+    .table-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .table-row:last-child { border-bottom: 0; }
+
+    @media (max-width: 820px) {
+      .sidebar { display: none; }
+      .mobile-topbar { display: flex; }
+      .bottom-nav { display: flex; }
+      .main { padding: 18px 16px 100px; }
+      .grid { grid-template-columns: 1fr; gap: 16px; }
+      .hero { padding: 22px 18px; }
+      .card { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <div class="brand-mark">B</div>
+        <div class="brand-text">
+          <h1>BALDTRENDS</h1>
+          <span>Web Companion · Live</span>
+        </div>
+      </div>
+      <div id="sidebar-nav"></div>
+      <div class="sidebar-foot">
+        Runs directly in your browser. Bookmarks and preferences stay in local storage. Built by <strong>BaldToaster</strong>.
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="mobile-topbar">
+        <div class="brand" style="padding:0;">
+          <div class="brand-mark">B</div>
+          <div class="brand-text">
+            <h1>BALDTRENDS</h1>
+            <span>Global Trends · Web</span>
+          </div>
+        </div>
+        <button class="btn btn-secondary" id="mobile-settings-btn" aria-label="Open Settings">Settings</button>
+      </div>
+
+      <div id="view-root"></div>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Mobile navigation"></nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        theme: 'baldtrends_theme_v1',
+        lang: 'baldtrends_lang_v1',
+        saved: 'baldtrends_saved_v1',
+        geminiKey: 'baldtrends_gemini_key_v1',
+        geminiModel: 'baldtrends_gemini_model_v1',
+        country: 'baldtrends_country_v1',
+        customApis: 'baldtrends_custom_apis_v1'
+      };
+
+      const LANG_OPTIONS = [
+        { code: 'en', flag: '🇺🇸', name: 'English' },
+        { code: 'hi', flag: '🇮🇳', name: 'हिन्दी' },
+        { code: 'es', flag: '🇪🇸', name: 'Español' },
+        { code: 'fr', flag: '🇫🇷', name: 'Français' },
+        { code: 'ml', flag: '🇮🇳', name: 'മലയാളം' },
+        { code: 'ta', flag: '🇮🇳', name: 'தமிழ்' },
+        { code: 'zh', flag: '🇨🇳', name: '中文' },
+        { code: 'ar', flag: '🇸🇦', name: 'العربية' },
+        { code: 'pt', flag: '🇧🇷', name: 'Português' },
+        { code: 'ja', flag: '🇯🇵', name: '日本語' }
+      ];
+
+      const I18N = {
+        en: {
+          nav: { home: 'Home', platforms: 'Platforms', world: 'World', news: 'News', saved: 'Saved', search: 'Search', whois: 'Who Is This?', ai: 'AI Explainer', settings: 'Settings' },
+          settingsTitle: 'Settings & About',
+          settingsSub: 'Language, appearance, personal Gemini API key & BaldToaster info',
+          sectionLanguage: 'Language',
+          languageHint: 'Choose your language. AI Explainer will also reply in this language.',
+          aiReplyNote: 'Tap Explain on any trend to read it in English.',
+          sectionAppearance: 'Appearance',
+          sectionAiKey: 'Personal Gemini API Key',
+          sectionFeeds: 'Add Your Own Feeds',
+          explain: '✦ Explain',
+          aiLangRule: 'Write your response in English.'
+        },
+        hi: {
+          nav: { home: 'होम', platforms: 'प्लेटफ़ॉर्म', world: 'दुनिया', news: 'समाचार', saved: 'सेव', search: 'खोजें', whois: 'ये कौन हैं?', ai: 'AI से समझें', settings: 'सेटिंग्स' },
+          settingsTitle: 'सेटिंग्स और जानकारी',
+          settingsSub: 'भाषा, थीम, AI की और ऐप जानकारी',
+          sectionLanguage: 'भाषा (Language)',
+          languageHint: 'अपनी भाषा चुनें। AI से समझें भी इसी भाषा में जवाब देगा।',
+          aiReplyNote: "किसी भी खबर को हिंदी में पढ़ने के लिए 'हिंदी में समझें' टैप करें।",
+          sectionAppearance: 'दिखावट (थीम)',
+          sectionAiKey: 'आपकी Gemini AI की',
+          sectionFeeds: 'अपने फ़ीड जोड़ें',
+          explain: '✦ हिंदी में समझें',
+          aiLangRule: 'Write your entire explanation in Hindi (Devanagari script, natural everyday Hindi).'
+        },
+        es: {
+          nav: { home: 'Inicio', platforms: 'Plataformas', world: 'Mundo', news: 'Noticias', saved: 'Guardados', search: 'Buscar', whois: '¿Quién es?', ai: 'Explicar (IA)', settings: 'Ajustes' },
+          settingsTitle: 'Ajustes y Acerca de',
+          settingsSub: 'Idioma, apariencia, clave IA e info',
+          sectionLanguage: 'Idioma',
+          languageHint: 'Elige tu idioma. La IA también responderá en este idioma.',
+          aiReplyNote: 'Toca Explicar en cualquier tema para leerlo en español.',
+          sectionAppearance: 'Apariencia',
+          sectionAiKey: 'Clave de IA (Gemini)',
+          sectionFeeds: 'Añade tus propios feeds',
+          explain: '✦ Explicar',
+          aiLangRule: 'Write your entire explanation in Spanish.'
+        },
+        fr: {
+          nav: { home: 'Accueil', platforms: 'Plateformes', world: 'Monde', news: 'Actus', saved: 'Favoris', search: 'Chercher', whois: "C'est qui ?", ai: 'Expliquer (IA)', settings: 'Paramètres' },
+          settingsTitle: 'Paramètres & Infos',
+          settingsSub: 'Langue, thème, clé IA & infos',
+          sectionLanguage: 'Langue',
+          languageHint: "Choisissez votre langue. L'IA répondra aussi dans cette langue.",
+          aiReplyNote: 'Touchez Expliquer sur un sujet pour le lire en français.',
+          sectionAppearance: 'Apparence',
+          sectionAiKey: 'Clé IA (Gemini)',
+          sectionFeeds: 'Ajouter vos propres flux',
+          explain: '✦ Expliquer',
+          aiLangRule: 'Write your entire explanation in French.'
+        },
+        ml: {
+          nav: { home: 'ഹോം', platforms: 'പ്ലാറ്റ്‌ഫോം', world: 'ലോകം', news: 'വാർത്തകൾ', saved: 'സേവ്', search: 'തിരയൂ', whois: 'ഇതാരാണ്?', ai: 'AI വിശദീകരണം', settings: 'സെറ്റിംഗ്സ്' },
+          settingsTitle: 'സെറ്റിംഗ്സും വിവരങ്ങളും',
+          settingsSub: 'ഭാഷ, തീം, AI കീ, ആപ്പ് വിവരങ്ങൾ',
+          sectionLanguage: 'ഭാഷ (Language)',
+          languageHint: 'നിങ്ങളുടെ ഭാഷ തിരഞ്ഞെടുക്കൂ. AI വിശദീകരണവും ഈ ഭാഷയിൽ മറുപടി നൽകും.',
+          aiReplyNote: "ഏത് വാർത്തയും മലയാളത്തിൽ വായിക്കാൻ 'മലയാളത്തിൽ അറിയൂ' ടാപ്പ് ചെയ്യൂ.",
+          sectionAppearance: 'രൂപം (തീം)',
+          sectionAiKey: 'നിങ്ങളുടെ Gemini AI കീ',
+          sectionFeeds: 'സ്വന്തം ഫീഡുകൾ ചേർക്കൂ',
+          explain: '✦ മലയാളത്തിൽ അറിയൂ',
+          aiLangRule: 'Write your entire explanation in Malayalam (Malayalam script, natural everyday Malayalam).'
+        },
+        ta: {
+          nav: { home: 'முகப்பு', platforms: 'தளங்கள்', world: 'உலகம்', news: 'செய்திகள்', saved: 'சேமிப்பு', search: 'தேடு', whois: 'இவர் யார்?', ai: 'AI விளக்கம்', settings: 'அமைப்புகள்' },
+          settingsTitle: 'அமைப்புகள் & தகவல்',
+          settingsSub: 'மொழி, தீம், AI கீ & ஆப் தகவல்',
+          sectionLanguage: 'மொழி (Language)',
+          languageHint: 'உங்கள் மொழியைத் தேர்ந்தெடுக்கவும். AI விளக்கமும் இதே மொழியில் பதிலளிக்கும்.',
+          aiReplyNote: "எந்தச் செய்தியையும் தமிழில் படிக்க 'தமிழில் அறி' என்பதைத் தட்டவும்.",
+          sectionAppearance: 'தோற்றம் (தீம்)',
+          sectionAiKey: 'உங்கள் Gemini AI கீ',
+          sectionFeeds: 'உங்கள் ஃபீடுகளைச் சேர்க்கவும்',
+          explain: '✦ தமிழில் அறி',
+          aiLangRule: 'Write your entire explanation in Tamil (Tamil script, natural everyday Tamil).'
+        },
+        zh: {
+          nav: { home: '首页', platforms: '平台', world: '全球', news: '新闻', saved: '收藏', search: '搜索', whois: '这是谁？', ai: 'AI 解读', settings: '设置' },
+          settingsTitle: '设置与关于',
+          settingsSub: '语言、外观、AI 密钥与信息',
+          sectionLanguage: '语言 (Language)',
+          languageHint: '选择你的语言。AI 解读也会用此语言回复。',
+          aiReplyNote: '点击任意热点上的“用中文解读”即可阅读中文解释。',
+          sectionAppearance: '外观主题',
+          sectionAiKey: '你的 Gemini AI 密钥',
+          sectionFeeds: '添加自定义订阅',
+          explain: '✦ 用中文解读',
+          aiLangRule: 'Write your entire explanation in Simplified Chinese (natural everyday Mandarin).'
+        },
+        ar: {
+          nav: { home: 'الرئيسية', platforms: 'المنصات', world: 'العالم', news: 'الأخبار', saved: 'المحفوظات', search: 'بحث', whois: 'من هذا؟', ai: 'شرح AI', settings: 'الإعدادات' },
+          settingsTitle: 'الإعدادات وحول التطبيق',
+          settingsSub: 'اللغة، المظهر، مفتاح AI ومعلومات التطبيق',
+          sectionLanguage: 'اللغة (Language)',
+          languageHint: 'اختر لغتك. سيرد شرح الذكاء الاصطناعي بهذه اللغة أيضاً.',
+          aiReplyNote: "اضغط 'اشرح بالعربية' على أي موضوع لقراءته بالعربية.",
+          sectionAppearance: 'المظهر',
+          sectionAiKey: 'مفتاح Gemini AI الخاص بك',
+          sectionFeeds: 'أضف مصادرك الخاصة',
+          explain: '✦ اشرح بالعربية',
+          aiLangRule: 'Write your entire explanation in Arabic (clear modern standard Arabic).'
+        },
+        pt: {
+          nav: { home: 'Início', platforms: 'Plataformas', world: 'Mundo', news: 'Notícias', saved: 'Salvos', search: 'Buscar', whois: 'Quem é?', ai: 'Explicar (IA)', settings: 'Ajustes' },
+          settingsTitle: 'Ajustes e Sobre',
+          settingsSub: 'Idioma, aparência, chave IA e info',
+          sectionLanguage: 'Idioma',
+          languageHint: 'Escolha seu idioma. A IA também responderá nesse idioma.',
+          aiReplyNote: 'Toque em Explicar em qualquer assunto para ler em português.',
+          sectionAppearance: 'Aparência',
+          sectionAiKey: 'Sua chave de IA (Gemini)',
+          sectionFeeds: 'Adicione seus feeds',
+          explain: '✦ Explicar',
+          aiLangRule: 'Write your entire explanation in Portuguese.'
+        },
+        ja: {
+          nav: { home: 'ホーム', platforms: 'SNS', world: '世界', news: 'ニュース', saved: '保存済み', search: '検索', whois: 'この人は誰？', ai: 'AI解説', settings: '設定' },
+          settingsTitle: '設定と情報',
+          settingsSub: '言語、テーマ、AIキー、アプリ情報',
+          sectionLanguage: '言語 (Language)',
+          languageHint: '言語を選択してください。AI解説も同じ言語で回答します。',
+          aiReplyNote: '各トレンドの「日本語で解説」をタップして読めます。',
+          sectionAppearance: '外観テーマ',
+          sectionAiKey: 'あなたの Gemini AIキー',
+          sectionFeeds: '自分のフィードを追加',
+          explain: '✦ 日本語で解説',
+          aiLangRule: 'Write your entire explanation in Japanese (natural polite Japanese).'
+        }
+      };
+
+      const WEB_API_PRESETS = [
+        { name: 'DEV.to Top Articles', url: 'https://dev.to/api/articles?top=1&per_page=8', format: 'json' },
+        { name: 'Hacker News Ask', url: 'https://hn.algolia.com/api/v1/search?tags=ask_hn&hitsPerPage=8', format: 'json' },
+        { name: 'GitHub Rising Repos', url: 'https://api.github.com/search/repositories?q=stars:>500&sort=updated&per_page=8', format: 'json' },
+        { name: 'Spaceflight News API', url: 'https://api.spaceflightnewsapi.net/v4/articles/?limit=8', format: 'json' }
+      ];
+
+      const NAV_ITEMS = [
+        { id: 'home', label: 'Home', ico: '◈', mobile: true },
+        { id: 'platforms', label: 'Platforms', ico: '⊞', mobile: true },
+        { id: 'world', label: 'World', ico: '◎', mobile: true },
+        { id: 'news', label: 'News', ico: '▤', mobile: true },
+        { id: 'saved', label: 'Saved', ico: '★', mobile: true },
+        { id: 'search', label: 'Search', ico: '⌕', divider: true },
+        { id: 'whois', label: 'Who Is This?', ico: '☺' },
+        { id: 'ai', label: 'AI Explainer', ico: '✦' },
+        { id: 'settings', label: 'Settings', ico: '⚙' }
+      ];
+
+      const PLATFORMS = [
+        { id: 'reddit', name: 'Reddit', ico: '◉', tag: 'Live public JSON', mode: 'reddit', sub: 'popular', url: 'https://www.reddit.com/r/popular/' },
+        { id: 'github', name: 'GitHub', ico: '⌘', tag: 'Live search API', mode: 'github', url: 'https://github.com/trending' },
+        { id: 'tech', name: 'Tech & HN', ico: '⚡', tag: 'Live Hacker News', mode: 'hn', url: 'https://news.ycombinator.com/' },
+        { id: 'memes', name: 'Memes', ico: '◐', tag: 'r/memes JSON', mode: 'reddit', sub: 'memes', url: 'https://www.reddit.com/r/memes/' },
+        { id: 'gaming', name: 'Gaming', ico: '◈', tag: 'r/gaming JSON', mode: 'reddit', sub: 'gaming', url: 'https://www.reddit.com/r/gaming/' },
+        { id: 'music', name: 'Music', ico: '♫', tag: 'r/Music JSON', mode: 'reddit', sub: 'Music', url: 'https://www.reddit.com/r/Music/' },
+        { id: 'youtube', name: 'YouTube', ico: '▶', tag: 'Official trending', mode: 'link', url: 'https://www.youtube.com/feed/trending' },
+        { id: 'google_trends', name: 'Google Trends', ico: '↗', tag: 'Official charts', mode: 'link', url: 'https://trends.google.com/trending' },
+        { id: 'tiktok', name: 'TikTok', ico: '♪', tag: 'Creative center', mode: 'link', url: 'https://ads.tiktok.com/business/creativecenter/inspiration/popular/hashtag/pc/en' },
+        { id: 'instagram', name: 'Instagram', ico: '▢', tag: 'Explore (login)', mode: 'link', url: 'https://www.instagram.com/explore/' },
+        { id: 'x', name: 'X / Twitter', ico: '✕', tag: 'Explore (login)', mode: 'link', url: 'https://x.com/explore/tabs/trending' },
+        { id: 'facebook', name: 'Facebook', ico: 'f', tag: 'Watch (login)', mode: 'link', url: 'https://www.facebook.com/watch/' },
+        { id: 'twitch', name: 'Twitch', ico: '◧', tag: 'Directory', mode: 'link', url: 'https://www.twitch.tv/directory' },
+        { id: 'pinterest', name: 'Pinterest', ico: 'P', tag: 'Today ideas', mode: 'link', url: 'https://www.pinterest.com/today/' },
+        { id: 'snapchat', name: 'Snapchat', ico: '◌', tag: 'Spotlight', mode: 'link', url: 'https://www.snapchat.com/spotlight' },
+        { id: 'discord', name: 'Discord', ico: '◎', tag: 'Discovery', mode: 'link', url: 'https://discord.com/servers' },
+        { id: 'linkedin', name: 'LinkedIn', ico: 'in', tag: 'News (login)', mode: 'link', url: 'https://www.linkedin.com/news/' },
+        { id: 'spotify', name: 'Spotify', ico: '◍', tag: 'Global charts', mode: 'link', url: 'https://charts.spotify.com/' }
+      ];
+
+      const REGIONS = [
+        { code: 'US', flag: '🇺🇸', name: 'United States', topic: 'United States' },
+        { code: 'GB', flag: '🇬🇧', name: 'United Kingdom', topic: 'United Kingdom' },
+        { code: 'CA', flag: '🇨🇦', name: 'Canada', topic: 'Canada' },
+        { code: 'IN', flag: '🇮🇳', name: 'India', topic: 'India' },
+        { code: 'JP', flag: '🇯🇵', name: 'Japan', topic: 'Japan' },
+        { code: 'KR', flag: '🇰🇷', name: 'South Korea', topic: 'South Korea' },
+        { code: 'DE', flag: '🇩🇪', name: 'Germany', topic: 'Germany' },
+        { code: 'FR', flag: '🇫🇷', name: 'France', topic: 'France' },
+        { code: 'BR', flag: '🇧🇷', name: 'Brazil', topic: 'Brazil' },
+        { code: 'AU', flag: '🇦🇺', name: 'Australia', topic: 'Australia' },
+        { code: 'MX', flag: '🇲🇽', name: 'Mexico', topic: 'Mexico' },
+        { code: 'NG', flag: '🇳🇬', name: 'Nigeria', topic: 'Nigeria' }
+      ];
+
+      const state = {
+        route: 'home',
+        selectedPlatformId: 'tech',
+        selectedCountry: localStorage.getItem(STORAGE_KEYS.country) || 'US',
+        savedFilter: 'ALL',
+        themeMode: localStorage.getItem(STORAGE_KEYS.theme) || 'oled',
+        lang: localStorage.getItem(STORAGE_KEYS.lang) || 'en',
+        saved: loadSaved(),
+        customApis: loadCustomApis(),
+        cache: {},
+        searchQuery: '',
+        whoisQuery: '',
+        aiPrompt: '',
+        aiResult: null,
+        aiError: null,
+        aiLoading: false
+      };
+
+      function t() {
+        return I18N[state.lang] || I18N.en;
+      }
+
+      const NEWS_LOCALE = {
+        en: 'hl=en-US&gl=US&ceid=US:en',
+        hi: 'hl=hi&gl=IN&ceid=IN:hi',
+        ml: 'hl=ml&gl=IN&ceid=IN:ml',
+        ta: 'hl=ta&gl=IN&ceid=IN:ta',
+        es: 'hl=es-419&gl=ES&ceid=ES:es',
+        fr: 'hl=fr&gl=FR&ceid=FR:fr',
+        zh: 'hl=zh-CN&gl=CN&ceid=CN:zh-Hans',
+        ar: 'hl=ar&gl=EG&ceid=EG:ar',
+        pt: 'hl=pt-BR&gl=BR&ceid=BR:pt-419',
+        ja: 'hl=ja&gl=JP&ceid=JP:ja'
+      };
+
+      function wikiHost() {
+        const allowed = ['en', 'hi', 'ml', 'ta', 'es', 'fr', 'zh', 'ar', 'pt', 'ja'];
+        const code = allowed.includes(state.lang) ? state.lang : 'en';
+        return 'https://' + code + '.wikipedia.org';
+      }
+
+      function googleNewsUrl() {
+        const params = NEWS_LOCALE[state.lang] || NEWS_LOCALE.en;
+        return 'https://news.google.com/home?' + params;
+      }
+
+      function applyLanguage(code) {
+        state.lang = I18N[code] ? code : 'en';
+        localStorage.setItem(STORAGE_KEYS.lang, state.lang);
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+        state.cache = {};
+        renderNav();
+      }
+
+      const viewRoot = document.getElementById('view-root');
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function loadSaved() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.saved) || '[]');
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function persistSaved() {
+        try { localStorage.setItem(STORAGE_KEYS.saved, JSON.stringify(state.saved)); } catch {}
+      }
+
+      function loadCustomApis() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.customApis) || '[]');
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function persistCustomApis() {
+        try { localStorage.setItem(STORAGE_KEYS.customApis, JSON.stringify(state.customApis)); } catch {}
+      }
+
+      function validateCustomHttpsUrl(raw) {
+        const s = (raw || '').trim();
+        if (!s) return 'Enter a website feed link starting with https://.';
+        let u;
+        try { u = new URL(s); } catch { return 'Invalid URL format.'; }
+        if (u.protocol !== 'https:') return 'Only HTTPS (https://) URLs are allowed.';
+        const h = (u.hostname || '').toLowerCase();
+        if (!h || h === 'localhost' || h.endsWith('.local') || h.endsWith('.internal')) {
+          return 'Local or internal hostnames are not allowed.';
+        }
+        if (
+          h === '0.0.0.0' || h === '::1' || h === '[::1]' ||
+          /^127\./.test(h) || /^10\./.test(h) || /^192\.168\./.test(h) ||
+          /^169\.254\./.test(h) || /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(h)
+        ) {
+          return 'Private or loopback IP addresses are not allowed.';
+        }
+        return null;
+      }
+
+      async function fetchCustomApi(src) {
+        const errMsg = validateCustomHttpsUrl(src.url);
+        if (errMsg) throw new Error(errMsg);
+        const headers = { 'Accept': 'application/json, application/rss+xml, application/xml, text/xml, */*' };
+        if (src.apiKey && src.headerName && /^[A-Za-z0-9-]+$/.test(src.headerName)) {
+          headers[src.headerName] = (src.headerPrefix || '') + src.apiKey;
+        }
+        const res = await fetch(src.url, { headers });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        const isXml = src.format === 'rss' || (src.format !== 'json' && (ct.includes('xml') || text.trimStart().startsWith('<')));
+        if (isXml) {
+          const doc = new DOMParser().parseFromString(text, 'text/xml');
+          const nodes = Array.from(doc.querySelectorAll('item, entry')).slice(0, 12);
+          return nodes.map(n => {
+            const title = (n.querySelector('title') && n.querySelector('title').textContent || '').trim();
+            const linkEl = n.querySelector('link');
+            const rawLink = linkEl ? (linkEl.getAttribute('href') || linkEl.textContent || '').trim() : '';
+            const desc = (n.querySelector('description, summary, content') && n.querySelector('description, summary, content').textContent || '').replace(/<[^>]+>/g, ' ').trim();
+            const dt = (n.querySelector('pubDate, published, updated') && n.querySelector('pubDate, published, updated').textContent || '').trim();
+            return {
+              itemType: 'TREND',
+              title: title || 'Untitled',
+              source: src.name,
+              country: 'CUSTOM',
+              content: desc.slice(0, 190),
+              url: safeUrl(rawLink),
+              timeMs: Date.parse(dt) || 0
+            };
+          }).filter(i => i.title);
+        }
+        const data = JSON.parse(text);
+        let arr = Array.isArray(data) ? data : null;
+        if (!arr && data && typeof data === 'object') {
+          for (const k of ['items', 'articles', 'data', 'results', 'hits', 'entries', 'stories', 'posts', 'trends']) {
+            if (Array.isArray(data[k]) && data[k].length) { arr = data[k]; break; }
+          }
+        }
+        return (arr || []).slice(0, 12).map(obj => {
+          const title = String(obj.title || obj.headline || obj.full_name || obj.name || obj.query || '').trim();
+          if (!title) return null;
+          const desc = String(obj.description || obj.summary || obj.excerpt || '').replace(/<[^>]+>/g, ' ').trim();
+          const rawUrl = String(obj.url || obj.html_url || obj.link || obj.canonical_url || '').trim();
+          const dt = obj.publishedAt || obj.published_at || obj.created_at || obj.updated_at || obj.pubDate || '';
+          return {
+            itemType: 'TREND',
+            title: title.slice(0, 160),
+            source: src.name,
+            country: 'CUSTOM',
+            content: desc.slice(0, 190),
+            url: safeUrl(rawUrl),
+            timeMs: Date.parse(dt) || 0
+          };
+        }).filter(Boolean);
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      }
+
+      function applyTheme(mode) {
+        state.themeMode = mode;
+        localStorage.setItem(STORAGE_KEYS.theme, mode);
+        let resolved = mode;
+        if (mode === 'system') {
+          resolved = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', resolved);
+      }
+
+      function safeUrl(raw) {
+        if (!raw || typeof raw !== 'string') return '';
+        try {
+          const u = new URL(raw);
+          return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '';
+        } catch {
+          return '';
+        }
+      }
+
+      function el(tag, attrs, children) {
+        const node = document.createElement(tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            if (v === undefined || v === null || v === false) continue;
+            if (k === 'class') node.className = v;
+            else if (k === 'style') node.setAttribute('style', v);
+            else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2), v);
+            else node.setAttribute(k, String(v));
+          }
+        }
+        if (children !== undefined && children !== null) {
+          const list = Array.isArray(children) ? children : [children];
+          for (const c of list) {
+            if (c === undefined || c === null || c === false) continue;
+            node.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+          }
+        }
+        return node;
+      }
+
+      function clearNode(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function relTime(ms) {
+        if (!ms) return '';
+        const diff = Math.max(0, Date.now() - ms);
+        const min = Math.floor(diff / 60000);
+        if (min < 1) return 'just now';
+        if (min < 60) return min + 'm ago';
+        const hr = Math.floor(min / 60);
+        if (hr < 24) return hr + 'h ago';
+        return Math.floor(hr / 24) + 'd ago';
+      }
+
+      function isSavedTitle(title) {
+        const key = (title || '').toLowerCase();
+        return state.saved.some(i => (i.title || '').toLowerCase() === key);
+      }
+
+      function toggleSave(item) {
+        const key = (item.title || '').toLowerCase();
+        const idx = state.saved.findIndex(i => (i.title || '').toLowerCase() === key);
+        if (idx >= 0) {
+          state.saved.splice(idx, 1);
+          showToast('Removed from Saved');
+        } else {
+          state.saved.unshift({
+            id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            itemType: item.itemType || 'TREND',
+            title: item.title,
+            source: item.source || 'Web',
+            country: item.country || state.selectedCountry,
+            content: item.content || '',
+            url: safeUrl(item.url),
+            savedAt: Date.now()
+          });
+          showToast('Saved locally');
+        }
+        persistSaved();
+        renderRoute();
+      }
+
+      function shareItem(title, text, url) {
+        const payload = [title, text, url].filter(Boolean).join('\n');
+        if (navigator.share) {
+          navigator.share({ title, text, url }).catch(() => {});
+        } else if (navigator.clipboard) {
+          navigator.clipboard.writeText(payload).then(() => showToast('Copied to clipboard')).catch(() => {});
+        }
+      }
+
+      // Live CORS-friendly public APIs (zero mock data)
+      async function fetchHackerNews(limit = 14) {
+        const idsRes = await fetch('https://hacker-news.firebaseio.com/v0/topstories.json');
+        if (!idsRes.ok) throw new Error('Hacker News API HTTP ' + idsRes.status);
+        const ids = (await idsRes.json()).slice(0, limit);
+        const items = await Promise.all(ids.map(async id => {
+          const r = await fetch('https://hacker-news.firebaseio.com/v0/item/' + encodeURIComponent(id) + '.json');
+          return r.ok ? r.json() : null;
+        }));
+        return items.filter(Boolean).map(it => ({
+          itemType: 'TREND',
+          title: it.title || 'Untitled',
+          source: 'Hacker News',
+          country: 'GLOBAL',
+          content: (it.score || 0) + ' pts · ' + (it.descendants || 0) + ' comments · by ' + (it.by || 'user'),
+          url: safeUrl(it.url) || ('https://news.ycombinator.com/item?id=' + it.id),
+          timeMs: (it.time || 0) * 1000
+        }));
+      }
+
+      async function fetchGitHubTrending(query = 'stars:>500') {
+        const since = new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10);
+        const q = query === 'stars:>500' ? ('created:>' + since + ' stars:>80') : query;
+        const url = 'https://api.github.com/search/repositories?q=' + encodeURIComponent(q) + '&sort=stars&order=desc&per_page=12';
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('GitHub API HTTP ' + res.status);
+        const data = await res.json();
+        return (data.items || []).map(repo => ({
+          itemType: 'TREND',
+          title: repo.full_name,
+          source: 'GitHub',
+          country: 'GLOBAL',
+          content: (repo.description || 'No description') + ' · ★ ' + repo.stargazers_count.toLocaleString() + (repo.language ? ' · ' + repo.language : ''),
+          url: safeUrl(repo.html_url),
+          timeMs: Date.parse(repo.updated_at || repo.created_at || '') || 0
+        }));
+      }
+
+      async function fetchRedditSub(sub, limit = 12) {
+        const url = 'https://www.reddit.com/r/' + encodeURIComponent(sub) + '/hot.json?limit=' + limit + '&raw_json=1';
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Reddit HTTP ' + res.status);
+        const data = await res.json();
+        const children = (data.data && data.data.children) || [];
+        return children.map(c => c.data).filter(Boolean).filter(p => !p.stickied).map(p => ({
+          itemType: 'TREND',
+          title: p.title,
+          source: 'r/' + (p.subreddit || sub),
+          country: 'GLOBAL',
+          content: (p.score || 0).toLocaleString() + ' upvotes · ' + (p.num_comments || 0).toLocaleString() + ' comments',
+          url: safeUrl('https://www.reddit.com' + (p.permalink || '')),
+          timeMs: (p.created_utc || 0) * 1000
+        }));
+      }
+
+      async function fetchWikiSummary(query) {
+        const host = wikiHost();
+        const searchUrl = host + '/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(query) + '&srlimit=4&format=json&origin=*';
+        const sRes = await fetch(searchUrl);
+        if (!sRes.ok) throw new Error('Wikipedia search HTTP ' + sRes.status);
+        const sData = await sRes.json();
+        const hits = (sData.query && sData.query.search) || [];
+        if (!hits.length) throw new Error('No Wikipedia entry found for "' + query + '".');
+        const title = hits[0].title;
+        const sumRes = await fetch(host + '/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_')));
+        if (!sumRes.ok) throw new Error('Wikipedia summary HTTP ' + sumRes.status);
+        const sum = await sumRes.json();
+        return {
+          title: sum.title || title,
+          description: sum.description || '',
+          extract: sum.extract || '',
+          thumbnail: safeUrl(sum.thumbnail && sum.thumbnail.source),
+          url: safeUrl(sum.content_urls && sum.content_urls.desktop && sum.content_urls.desktop.page),
+          related: hits.slice(1).map(h => ({ title: h.title, snippet: h.snippet.replace(/<[^>]+>/g, '') }))
+        };
+      }
+
+      async function fetchWikiSearchNews(topic) {
+        const host = wikiHost();
+        const url = host + '/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(topic) + '&srlimit=8&format=json&origin=*';
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Wikipedia API HTTP ' + res.status);
+        const data = await res.json();
+        return ((data.query && data.query.search) || []).map(h => ({
+          itemType: 'NEWS',
+          title: h.title,
+          source: 'Wikipedia (' + state.lang + ')',
+          country: state.selectedCountry,
+          content: (h.snippet || '').replace(/<[^>]+>/g, ''),
+          url: safeUrl(host + '/wiki/' + encodeURIComponent(h.title.replace(/ /g, '_'))),
+          timeMs: Date.parse(h.timestamp || '') || 0
+        }));
+      }
+
+      function renderNav() {
+        const side = document.getElementById('sidebar-nav');
+        const bot = document.getElementById('bottom-nav');
+        const mobSettings = document.getElementById('mobile-settings-btn');
+        const dict = t();
+        if (mobSettings) mobSettings.textContent = dict.nav.settings;
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+        clearNode(side);
+        clearNode(bot);
+
+        NAV_ITEMS.forEach(item => {
+          const label = (dict.nav && dict.nav[item.id]) || item.label;
+          if (item.divider) side.appendChild(el('div', { class: 'nav-divider' }));
+          side.appendChild(el('button', {
+            class: 'nav-btn' + (state.route === item.id ? ' active' : ''),
+            onclick: () => navigate(item.id)
+          }, [el('span', { class: 'ico' }, item.ico), el('span', null, label)]));
+
+          if (item.mobile) {
+            bot.appendChild(el('button', {
+              class: 'bottom-btn' + (state.route === item.id ? ' active' : ''),
+              onclick: () => navigate(item.id)
+            }, [el('span', { class: 'ico' }, item.ico), el('span', null, label)]));
+          }
+        });
+      }
+
+      function navigate(route) {
+        state.route = route;
+        renderNav();
+        renderRoute();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      function trendCard(item) {
+        const saved = isSavedTitle(item.title);
+        const url = safeUrl(item.url);
+        return el('article', { class: 'card' + (saved ? ' saved' : '') }, [
+          el('div', { class: 'card-top' }, [
+            el('span', { class: 'badge badge-primary' }, item.source || 'Live'),
+            item.timeMs ? el('span', { class: 'card-meta' }, relTime(item.timeMs)) : null
+          ]),
+          el('h3', { class: 'card-title' }, item.title),
+          item.content ? el('p', { class: 'card-desc' }, item.content) : null,
+          el('div', { class: 'card-actions' }, [
+            el('div', { style: 'display:flex;gap:4px;flex-wrap:wrap;' }, [
+              url ? el('a', { class: 'btn btn-ghost', href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Open ↗') : null,
+              el('button', {
+                class: 'btn btn-ghost',
+                onclick: () => {
+                  state.aiPrompt = 'Explain this trending topic clearly and neutrally: ' + item.title;
+                  navigate('ai');
+                }
+              }, t().explain)
+            ]),
+            el('div', { style: 'display:flex;gap:4px;' }, [
+              el('button', {
+                class: 'btn btn-ghost',
+                onclick: () => shareItem(item.title, item.content, url)
+              }, 'Share'),
+              el('button', {
+                class: 'btn btn-ghost',
+                onclick: () => toggleSave(item)
+              }, saved ? '★ Saved' : '☆ Save')
+            ])
+          ])
+        ]);
+      }
+
+      function renderSkeletons(container, count = 6) {
+        const g = el('div', { class: 'grid' });
+        for (let i = 0; i < count; i++) g.appendChild(el('div', { class: 'skeleton' }));
+        container.appendChild(g);
+      }
+
+      // Views
+      function renderHome() {
+        const frag = document.createDocumentFragment();
+        frag.appendChild(el('div', { class: 'hero' }, [
+          el('span', { class: 'badge badge-live' }, '● LIVE WEB COMPANION'),
+          el('h2', null, 'Track what the internet is talking about — no social logins.'),
+          el('p', null, 'Pulls live public data from Hacker News, GitHub, Reddit (when allowed by browser), and Wikipedia. Restricted social platforms link directly to their official pages.'),
+          el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;' }, [
+            el('button', { class: 'btn btn-primary', onclick: () => navigate('platforms') }, 'Explore 18 Platforms'),
+            el('button', { class: 'btn btn-secondary', onclick: () => navigate('whois') }, 'Who Is This?'),
+            el('button', { class: 'btn btn-secondary', onclick: () => navigate('ai') }, '✦ AI Explainer')
+          ])
+        ]));
+
+        const sec1 = el('div', { class: 'section-head' }, [
+          el('h2', null, 'Top Tech & Internet Stories (Hacker News)'),
+          el('button', { class: 'btn btn-ghost', onclick: () => { delete state.cache.hn; renderRoute(); } }, '↻ Refresh')
+        ]);
+        frag.appendChild(sec1);
+        const hnWrap = el('div');
+        frag.appendChild(hnWrap);
+
+        const sec2 = el('div', { class: 'section-head' }, [
+          el('h2', null, 'Fast-Rising Repositories (GitHub)'),
+          el('button', { class: 'btn btn-ghost', onclick: () => { delete state.cache.gh; renderRoute(); } }, '↻ Refresh')
+        ]);
+        frag.appendChild(sec2);
+        const ghWrap = el('div');
+        frag.appendChild(ghWrap);
+
+        const enabledCustom = state.customApis.filter(s => s.enabled);
+        let customWrap = null;
+        if (enabledCustom.length) {
+          frag.appendChild(el('div', { class: 'section-head' }, [
+            el('h2', null, 'From Your Custom APIs'),
+            el('button', { class: 'btn btn-ghost', onclick: () => navigate('settings') }, 'Manage →')
+          ]));
+          customWrap = el('div');
+          frag.appendChild(customWrap);
+        }
+
+        viewRoot.appendChild(frag);
+
+        loadAndRender(hnWrap, 'hn', () => fetchHackerNews(9), 'Could not reach Hacker News API.');
+        loadAndRender(ghWrap, 'gh', () => fetchGitHubTrending(), 'Could not reach GitHub Search API (rate limit or offline).');
+        if (customWrap) {
+          loadAndRender(customWrap, 'custom_all', async () => {
+            const settled = await Promise.allSettled(enabledCustom.map(s => fetchCustomApi(s)));
+            return settled.flatMap(r => r.status === 'fulfilled' ? r.value : []).slice(0, 9);
+          }, 'Could not load one or more custom APIs (check CORS or key in Settings).');
+        }
+      }
+
+      async function loadAndRender(container, cacheKey, fetcher, fallbackMsg) {
+        clearNode(container);
+        if (state.cache[cacheKey]) {
+          const grid = el('div', { class: 'grid' });
+          state.cache[cacheKey].forEach(it => grid.appendChild(trendCard(it)));
+          container.appendChild(grid);
+          return;
+        }
+        renderSkeletons(container, 6);
+        try {
+          const items = await fetcher();
+          state.cache[cacheKey] = items;
+          clearNode(container);
+          if (!items.length) {
+            container.appendChild(el('div', { class: 'empty' }, 'No live items returned right now.'));
+            return;
+          }
+          const grid = el('div', { class: 'grid' });
+          items.forEach(it => grid.appendChild(trendCard(it)));
+          container.appendChild(grid);
+        } catch (err) {
+          clearNode(container);
+          container.appendChild(el('div', { class: 'notice warn' }, fallbackMsg + ' (' + (err.message || 'Network error') + ')'));
+        }
+      }
+
+      function renderPlatforms() {
+        const selected = PLATFORMS.find(p => p.id === state.selectedPlatformId) || PLATFORMS[0];
+        viewRoot.appendChild(el('div', { class: 'page-head' }, [
+          el('div', null, [
+            el('h1', { class: 'page-title' }, 'Platforms'),
+            el('p', { class: 'page-sub' }, '18 dedicated hubs with transparent live-API vs. official-link status')
+          ])
+        ]));
+
+        const pGrid = el('div', { class: 'grid-platforms' });
+        PLATFORMS.forEach(p => {
+          const tile = el('button', {
+            class: 'platform-tile',
+            style: p.id === selected.id ? 'border-color:var(--primary);background:var(--primary-soft);' : '',
+            onclick: () => { state.selectedPlatformId = p.id; renderRoute(); }
+          }, [
+            el('span', { class: 'p-icon' }, p.ico),
+            el('span', { class: 'p-name' }, p.name),
+            el('span', { class: 'p-tag' }, p.tag)
+          ]);
+          pGrid.appendChild(tile);
+        });
+        viewRoot.appendChild(pGrid);
+
+        viewRoot.appendChild(el('div', { class: 'section-head' }, [
+          el('h2', null, selected.name + ' Feed'),
+          el('a', { class: 'btn btn-secondary', href: safeUrl(selected.url), target: '_blank', rel: 'noopener noreferrer' }, 'Open Official Page ↗')
+        ]));
+
+        const body = el('div');
+        viewRoot.appendChild(body);
+
+        if (selected.mode === 'hn') {
+          loadAndRender(body, 'hn_plat', () => fetchHackerNews(15), 'Could not load Hacker News feed.');
+        } else if (selected.mode === 'github') {
+          loadAndRender(body, 'gh_plat', () => fetchGitHubTrending(), 'Could not load GitHub trending repos.');
+        } else if (selected.mode === 'reddit') {
+          body.appendChild(el('div', { class: 'notice' }, 'Fetches public Reddit JSON directly from your browser. Some privacy extensions or browsers may block cross-origin Reddit requests — use the official page link if blocked.'));
+          const inner = el('div');
+          body.appendChild(inner);
+          loadAndRender(inner, 'reddit_' + selected.sub, () => fetchRedditSub(selected.sub, 12), 'Reddit blocked direct browser access for r/' + selected.sub + '. Open the official page above.');
+        } else {
+          body.appendChild(el('div', { class: 'card' }, [
+            el('span', { class: 'badge badge-info', style: 'align-self:flex-start;' }, 'BROWSER CORS / LOGIN LIMIT'),
+            el('h3', { class: 'card-title' }, selected.name + ' does not provide a CORS-open public web API'),
+            el('p', { class: 'card-desc' }, 'To avoid fake or stale placeholder trends, BALDTRENDS Web links directly to ' + selected.name + '\'s official public page instead of fabricating headlines.'),
+            el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;' }, [
+              el('a', { class: 'btn btn-primary', href: safeUrl(selected.url), target: '_blank', rel: 'noopener noreferrer' }, 'Open ' + selected.name + ' ↗'),
+              el('button', {
+                class: 'btn btn-secondary',
+                onclick: () => { state.searchQuery = selected.name + ' trending'; navigate('search'); }
+              }, 'Search Related Context')
+            ])
+          ]));
+        }
+      }
+
+      function renderWorld() {
+        const region = REGIONS.find(r => r.code === state.selectedCountry) || REGIONS[0];
+        viewRoot.appendChild(el('div', { class: 'page-head' }, [
+          el('div', null, [
+            el('h1', { class: 'page-title' }, 'World Explorer'),
+            el('p', { class: 'page-sub' }, 'Select a region to explore official Google Trends charts & live Wikipedia context')
+          ]),
+          el('a', {
+            class: 'btn btn-primary',
+            href: 'https://trends.google.com/trending?geo=' + encodeURIComponent(region.code),
+            target: '_blank',
+            rel: 'noopener noreferrer'
+          }, region.flag + ' Google Trends (' + region.code + ') ↗')
+        ]));
+
+        const mapWrap = el('div', { class: 'map-wrap' });
+        mapWrap.appendChild(el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;' }, [
+          el('strong', null, 'Selected: ' + region.flag + ' ' + region.name),
+          el('span', { class: 'badge badge-primary' }, '12 quick regions')
+        ]));
+
+        const rGrid = el('div', { class: 'map-grid' });
+        REGIONS.forEach(r => {
+          rGrid.appendChild(el('button', {
+            class: 'region-card' + (r.code === region.code ? ' active' : ''),
+            onclick: () => {
+              state.selectedCountry = r.code;
+              localStorage.setItem(STORAGE_KEYS.country, r.code);
+              renderRoute();
+            }
+          }, [
+            el('div', { style: 'font-size:20px;' }, r.flag),
+            el('div', { style: 'font-weight:700;font-size:14px;margin-top:4px;' }, r.name),
+            el('div', { style: 'font-size:11px;color:var(--text-muted);font-family:var(--font-mono);' }, r.code)
+          ]));
+        });
+        mapWrap.appendChild(rGrid);
+        viewRoot.appendChild(mapWrap);
+
+        viewRoot.appendChild(el('div', { class: 'section-head' }, [
+          el('h2', null, 'Encyclopedia & Current Context — ' + region.name)
+        ]));
+        const out = el('div');
+        viewRoot.appendChild(out);
+        loadAndRender(out, 'region_' + region.code, () => fetchWikiSearchNews(region.topic + ' 2026'), 'Could not load Wikipedia context.');
+      }
+
+      function renderNews() {
+        viewRoot.appendChild(el('div', { class: 'page-head' }, [
+          el('div', null, [
+            el('h1', { class: 'page-title' }, 'News'),
+            el('p', { class: 'page-sub' }, 'Live tech & world discussions from CORS-enabled public feeds')
+          ]),
+          el('button', { class: 'btn btn-secondary', onclick: () => { delete state.cache.news_hn; delete state.cache.news_rd; renderRoute(); } }, '↻ Refresh')
+        ]));
+
+        viewRoot.appendChild(el('div', { class: 'notice' }, 'RSS feeds like Google News block direct cross-origin fetches in standalone HTML files. Use the live Hacker News and Reddit feeds below, or open Google News directly.'));
+        viewRoot.appendChild(el('div', { style: 'margin-bottom:16px;' }, [
+          el('a', { class: 'btn btn-primary', href: googleNewsUrl(), target: '_blank', rel: 'noopener noreferrer' }, 'Google News (' + state.lang.toUpperCase() + ') ↗')
+        ]));
+
+        viewRoot.appendChild(el('div', { class: 'section-head' }, [el('h2', null, 'Hacker News Front Page')]));
+        const hn = el('div');
+        viewRoot.appendChild(hn);
+        loadAndRender(hn, 'news_hn', () => fetchHackerNews(12), 'Failed to reach Hacker News.');
+
+        viewRoot.appendChild(el('div', { class: 'section-head' }, [el('h2', null, 'World News (r/worldnews)')]));
+        const rd = el('div');
+        viewRoot.appendChild(rd);
+        loadAndRender(rd, 'news_rd', () => fetchRedditSub('worldnews', 10), 'r/worldnews was blocked by browser CORS/extensions.');
+      }
+
+      function renderSaved() {
+        viewRoot.appendChild(el('div', { class: 'page-head' }, [
+          el('div', null, [
+            el('h1', { class: 'page-title' }, 'Saved Items'),
+            el('p', { class: 'page-sub' }, state.saved.length + ' items saved privately in this browser')
+          ]),
+          state.saved.length ? el('button', {
+            class: 'btn btn-danger',
+            onclick: () => {
+              state.saved = [];
+              persistSaved();
+              showToast('Cleared saved items');
+              renderRoute();
+            }
+          }, 'Clear All') : null
+        ]));
+
+        const filters = ['ALL', 'TREND', 'NEWS', 'PERSON', 'EXPLANATION'];
+        const chips = el('div', { class: 'chip-row' });
+        filters.forEach(f => {
+          chips.appendChild(el('button', {
+            class: 'chip' + (state.savedFilter === f ? ' active' : ''),
+            onclick: () => { state.savedFilter = f; renderRoute(); }
+          }, f === 'ALL' ? 'All' : f));
+        });
+        viewRoot.appendChild(chips);
+
+        const list = state.savedFilter === 'ALL'
+          ? state.saved
+          : state.saved.filter(i => i.itemType === state.savedFilter);
+
+        if (!list.length) {
+          viewRoot.appendChild(el('div', { class: 'empty' }, 'Nothing saved yet. Tap Save on any live story, person lookup, or AI explanation.'));
+          return;
+        }
+        const grid = el('div', { class: 'grid' });
+        list.forEach(item => grid.appendChild(trendCard(item)));
+        viewRoot.appendChild(grid);
+      }
+
+      function levenshteinDist(a, b) {
+        if (a === b) return 0;
+        if (!a.length) return b.length;
+        if (!b.length) return a.length;
+        let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+        let curr = new Array(b.length + 1);
+        for (let i = 0; i < a.length; i++) {
+          curr[0] = i + 1;
+          for (let j = 0; j < b.length; j++) {
+            const cost = a[i] === b[j] ? 0 : 1;
+            curr[j + 1] = Math.min(curr[j] + 1, prev[j + 1] + 1, prev[j] + cost);
+          }
+          const tmp = prev; prev = curr; curr = tmp;
+        }
+        return prev[b.length];
+      }
+
+      async function fetchWebSuggestions(q) {
+        const clean = q.trim();
+        if (clean.length < 2) return { didYouMean: null, list: [] };
+        const pool = [
+          ...PLATFORMS.map(p => p.name),
+          ...state.saved.map(s => s.title).slice(0, 12),
+          'YouTube', 'MrBeast', 'OpenAI', 'Taylor Swift', 'Minecraft', 'Bitcoin', 'Trending memes'
+        ];
+        const lower = clean.toLowerCase();
+        const localSet = new Set();
+        let didYouMean = null;
+        pool.forEach(item => {
+          const cl = String(item || '').trim();
+          const low = cl.toLowerCase();
+          if (!cl) return;
+          if (low.startsWith(lower) || low.includes(lower)) {
+            localSet.add(cl);
+          } else if (clean.length >= 4 && levenshteinDist(lower, low) <= 2) {
+            if (!didYouMean && low !== lower) didYouMean = cl;
+            localSet.add(cl);
+          }
+        });
+        try {
+          const host = wikiHost();
+          const openUrl = host + '/w/api.php?action=opensearch&search=' + encodeURIComponent(clean) + '&limit=6&namespace=0&format=json&origin=*';
+          const res = await fetch(openUrl);
+          if (res.ok) {
+            const data = await res.json();
+            const titles = Array.isArray(data[1]) ? data[1] : [];
+            titles.forEach(t => { if (t) localSet.add(t); });
+          }
+          if (localSet.size < 3) {
+            const srUrl = host + '/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(clean) + '&srlimit=5&srinfo=suggestion&format=json&origin=*';
+            const srRes = await fetch(srUrl);
+            if (srRes.ok) {
+              const sr = await srRes.json();
+              const sug = sr.query && sr.query.searchinfo && sr.query.searchinfo.suggestion;
+              if (sug && sug.toLowerCase() !== lower) {
+                didYouMean = sug;
+                localSet.add(sug);
+              }
+              ((sr.query && sr.query.search) || []).forEach(h => { if (h.title) localSet.add(h.title); });
+            }
+          }
+        } catch {}
+        return { didYouMean, list: Array.from(localSet).slice(0, 7) };
+      }
+
+      function renderSearch() {
+        viewRoot.appendChild(el('div', { class: 'page-head' }, [
+          el('div', null, [
+            el('h1', { class: 'page-title' }, 'Search'),
+            el('p', { class: 'page-sub' }, 'Live autocomplete & autocorrect across Wikipedia, GitHub, and trends')
+          ])
+        ]));
+
+        const input = el('input', {
+          class: 'input',
+          type: 'search',
+          placeholder: 'Search a topic, repo, person, or meme...',
+          value: state.searchQuery,
+          autocomplete: 'off'
+        });
+        const suggestWrap = el('div');
+        const fixWrap = el('div');
+        const results = el('div');
+        let debounceTimer = null;
+        let lastSuggestion = null;
+
+        const doSearch = async (overrideQuery) => {
+          const q = (typeof overrideQuery === 'string' ? overrideQuery : input.value).trim();
+          if (typeof overrideQuery === 'string') input.value = q;
+          state.searchQuery = q;
+          if (!q) return;
+          clearNode(suggestWrap);
+          clearNode(fixWrap);
+          clearNode(results);
+          renderSkeletons(results, 6);
+          try {
+            const [wikiRes, ghRes, sugRes] = await Promise.allSettled([
+              fetchWikiSearchNews(q),
+              fetchGitHubTrending(q),
+              fetchWebSuggestions(q)
+            ]);
+            clearNode(results);
+            if (sugRes.status === 'fulfilled' && sugRes.value.didYouMean && sugRes.value.didYouMean.toLowerCase() !== q.toLowerCase()) {
+              const corr = sugRes.value.didYouMean;
+              lastSuggestion = corr;
+              fixWrap.appendChild(el('button', {
+                class: 'did-you-mean',
+                onclick: () => doSearch(corr)
+              }, '✨ Did you mean "' + corr + '"?'));
+            }
+            const items = [
+              ...(wikiRes.status === 'fulfilled' ? wikiRes.value : []),
+              ...(ghRes.status === 'fulfilled' ? ghRes.value.slice(0, 6) : [])
+            ];
+            if (!items.length) {
+              results.appendChild(el('div', { class: 'empty' }, 'No live results found for "' + q + '".' + (lastSuggestion ? ' Try "' + lastSuggestion + '".' : '')));
+              return;
+            }
+            const grid = el('div', { class: 'grid' });
+            items.forEach(it => grid.appendChild(trendCard(it)));
+            results.appendChild(grid);
+          } catch (err) {
+            clearNode(results);
+            results.appendChild(el('div', { class: 'notice err' }, 'Search failed: ' + err.message));
+          }
+        };
+
+        const renderSuggestions = async (val) => {
+          clearNode(suggestWrap);
+          const q = val.trim();
+          if (q.length < 2) return;
+          const sug = await fetchWebSuggestions(q);
+          if (input.value.trim() !== q) return;
+          if (!sug.didYouMean && !sug.list.length) return;
+          const box = el('div', { class: 'suggest-box' });
+          if (sug.didYouMean && sug.didYouMean.toLowerCase() !== q.toLowerCase()) {
+            box.appendChild(el('button', {
+              class: 'suggest-row fix',
+              onclick: () => doSearch(sug.didYouMean)
+            }, ['✨', el('span', { style: 'flex:1;' }, 'Did you mean: ' + sug.didYouMean)]));
+          }
+          sug.list.forEach(item => {
+            const row = el('div', { style: 'display:flex;align-items:center;border-bottom:1px solid rgba(148,163,184,0.14);' }, [
+              el('button', {
+                class: 'suggest-row',
+                style: 'border-bottom:0;flex:1;',
+                onclick: () => doSearch(item)
+              }, ['⌕', el('span', { style: 'flex:1;' }, item)]),
+              el('button', {
+                class: 'suggest-fill',
+                title: 'Put in search bar',
+                onclick: () => { input.value = item; input.focus(); renderSuggestions(item); }
+              }, '↖')
+            ]);
+            box.appendChild(row);
+          });
+          suggestWrap.appendChild(box);
+        };
+
+        input.addEventListener('input', () => {
+          clearTimeout(debounceTimer);
+          const val = input.value;
+          debounceTimer = setTimeout(() => renderSuggestions(val), 220);
+        });
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+        viewRoot.appendChild(el('div', { class: 'input-row' }, [
+          input,
+          el('button', { class: 'btn btn-primary', onclick: () => doSearch() }, 'Search Live')
+        ]));
+        viewRoot.appendChild(suggestWrap);
+        viewRoot.appendChild(fixWrap);
+        viewRoot.appendChild(results);
+        if (state.searchQuery) doSearch();
+      }
+
+      function renderWhoIs() {
+        viewRoot.appendChild(el('div', { class: 'page-head' }, [
+          el('div', null, [
+            el('h1', { class: 'page-title' }, 'Who Is This?'),
+            el('p', { class: 'page-sub' }, 'Live Wikipedia profile & background lookup')
+          ])
+        ]));
+
+        const input = el('input', {
+          class: 'input',
+          type: 'search',
+          placeholder: 'Enter a person, creator, celebrity, or concept...',
+          value: state.whoisQuery
+        });
+        const out = el('div');
+
+        const lookup = async () => {
+          const q = input.value.trim();
+          state.whoisQuery = q;
+          if (!q) return;
+          clearNode(out);
+          renderSkeletons(out, 1);
+          try {
+            const p = await fetchWikiSummary(q);
+            clearNode(out);
+            const saveObj = {
+              itemType: 'PERSON',
+              title: p.title,
+              source: 'Wikipedia',
+              country: state.selectedCountry,
+              content: p.extract,
+              url: p.url
+            };
+            out.appendChild(el('div', { class: 'profile-card' }, [
+              p.thumbnail ? el('img', { class: 'profile-thumb', src: p.thumbnail, alt: p.title }) : null,
+              el('div', { class: 'profile-body' }, [
+                el('span', { class: 'badge badge-live' }, 'VERIFIED REFERENCE'),
+                el('h2', { style: 'margin:8px 0 4px;font-family:var(--font-display);font-size:24px;' }, p.title),
+                p.description ? el('p', { style: 'margin:0 0 10px;color:var(--primary);font-weight:600;font-size:13.5px;' }, p.description) : null,
+                el('p', { class: 'card-desc', style: 'font-size:14.5px;' }, p.extract),
+                el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;' }, [
+                  p.url ? el('a', { class: 'btn btn-primary', href: p.url, target: '_blank', rel: 'noopener noreferrer' }, 'Read Wikipedia ↗') : null,
+                  el('button', {
+                    class: 'btn btn-secondary',
+                    onclick: () => { state.aiPrompt = 'Who is ' + p.title + ' and why do people talk about them?'; navigate('ai'); }
+                  }, '✦ Ask AI Explainer'),
+                  el('button', { class: 'btn btn-secondary', onclick: () => toggleSave(saveObj) }, isSavedTitle(p.title) ? '★ Saved' : '☆ Save')
+                ])
+              ])
+            ]));
+            if (p.related && p.related.length) {
+              out.appendChild(el('div', { class: 'section-head' }, [el('h2', null, 'Related Matches')]));
+              const g = el('div', { class: 'grid' });
+              p.related.forEach(r => {
+                g.appendChild(el('div', { class: 'card' }, [
+                  el('h3', { class: 'card-title' }, r.title),
+                  el('p', { class: 'card-desc' }, r.snippet),
+                  el('button', { class: 'btn btn-ghost', onclick: () => { input.value = r.title; lookup(); } }, 'Look up →')
+                ]));
+              });
+              out.appendChild(g);
+            }
+          } catch (err) {
+            clearNode(out);
+            out.appendChild(el('div', { class: 'notice err' }, err.message || 'Lookup failed.'));
+          }
+        };
+
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') lookup(); });
+        viewRoot.appendChild(el('div', { class: 'input-row' }, [
+          input,
+          el('button', { class: 'btn btn-primary', onclick: lookup }, 'Look up')
+        ]));
+        viewRoot.appendChild(out);
+        if (!state.whoisQuery) {
+          out.appendChild(el('div', { class: 'empty' }, 'Type any public figure, creator, or viral topic to fetch their live Wikipedia summary.'));
+        }
+      }
+
+      function renderAi() {
+        const key = localStorage.getItem(STORAGE_KEYS.geminiKey) || '';
+        const model = localStorage.getItem(STORAGE_KEYS.geminiModel) || 'gemini-2.5-flash';
+
+        viewRoot.appendChild(el('div', { class: 'page-head' }, [
+          el('div', null, [
+            el('h1', { class: 'page-title' }, 'AI Explainer'),
+            el('p', { class: 'page-sub' }, key ? ('Personal Gemini key active · Model: ' + model) : 'Optional: add your own Gemini API key in Settings to use AI Explainer')
+          ]),
+          el('button', { class: 'btn btn-secondary', onclick: () => navigate('settings') }, 'Manage Key')
+        ]));
+
+        if (!key) {
+          viewRoot.appendChild(el('div', { class: 'notice warn' }, 'No API key is bundled in this HTML file for security. Paste your own Google AI Studio key in Settings to call Gemini directly from your browser.'));
+        }
+
+        const templates = [
+          'Explain this meme simply:',
+          'Why is this trending right now:',
+          'Fact vs rumor overview for:'
+        ];
+        const chips = el('div', { class: 'chip-row' });
+        const textarea = el('textarea', {
+          class: 'textarea',
+          placeholder: 'Ask about any trend, meme, slang, or news topic...'
+        });
+        textarea.value = state.aiPrompt;
+
+        templates.forEach(t => {
+          chips.appendChild(el('button', {
+            class: 'chip',
+            onclick: () => { textarea.value = t + ' '; textarea.focus(); }
+          }, '✦ ' + t.replace(':', '')));
+        });
+        viewRoot.appendChild(chips);
+        viewRoot.appendChild(textarea);
+
+        const runAi = async () => {
+          const prompt = textarea.value.trim();
+          state.aiPrompt = prompt;
+          if (!prompt) return;
+          if (!key) {
+            showToast('Add your Gemini API key in Settings first');
+            navigate('settings');
+            return;
+          }
+          state.aiLoading = true;
+          state.aiError = null;
+          state.aiResult = null;
+          renderRoute();
+
+          try {
+            const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': key
+              },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [{
+                    text: 'You are a neutral, clear trend explainer for BALDTRENDS. Distinguish confirmed facts from speculation and keep explanations concise and easy to read. ' + t().aiLangRule + '\n\nQuestion: ' + prompt
+                  }]
+                }]
+              })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error((data.error && data.error.message) || ('Gemini HTTP ' + res.status));
+            const text = (((data.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('\n') || 'No response text returned.';
+            state.aiResult = text;
+          } catch (err) {
+            state.aiError = err.message || 'Failed to call Gemini API.';
+          } finally {
+            state.aiLoading = false;
+            renderRoute();
+          }
+        };
+
+        viewRoot.appendChild(el('div', { style: 'display:flex;gap:10px;margin:12px 0 18px;flex-wrap:wrap;' }, [
+          el('button', { class: 'btn btn-primary', disabled: state.aiLoading, onclick: runAi }, state.aiLoading ? 'Thinking…' : '✦ Ask Gemini'),
+          state.aiResult ? el('button', {
+            class: 'btn btn-secondary',
+            onclick: () => toggleSave({
+              itemType: 'EXPLANATION',
+              title: state.aiPrompt.slice(0, 80),
+              source: model,
+              country: state.selectedCountry,
+              content: state.aiResult,
+              url: ''
+            })
+          }, '☆ Save Explanation') : null
+        ]));
+
+        if (state.aiError) viewRoot.appendChild(el('div', { class: 'notice err' }, state.aiError));
+        if (state.aiResult) viewRoot.appendChild(el('div', { class: 'ai-output' }, state.aiResult));
+      }
+
+      function renderSettings() {
+        const dict = t();
+        viewRoot.appendChild(el('div', { class: 'page-head' }, [
+          el('div', null, [
+            el('h1', { class: 'page-title' }, dict.settingsTitle),
+            el('p', { class: 'page-sub' }, dict.settingsSub)
+          ])
+        ]));
+
+        // Language picker
+        viewRoot.appendChild(el('div', { class: 'section-head' }, [el('h2', null, dict.sectionLanguage)]));
+        const langRow = el('div', { class: 'chip-row' });
+        LANG_OPTIONS.forEach(opt => {
+          langRow.appendChild(el('button', {
+            class: 'chip' + (state.lang === opt.code ? ' active' : ''),
+            onclick: () => {
+              applyLanguage(opt.code);
+              renderRoute();
+              showToast(opt.flag + ' ' + opt.name);
+            }
+          }, opt.flag + ' ' + opt.name));
+        });
+        viewRoot.appendChild(el('div', { class: 'card' }, [
+          el('p', { class: 'card-desc' }, dict.languageHint),
+          langRow,
+          el('p', { class: 'card-meta', style: 'margin-top:8px;' }, dict.aiReplyNote)
+        ]));
+
+        // Themes
+        viewRoot.appendChild(el('div', { class: 'section-head' }, [el('h2', null, dict.sectionAppearance)]));
+        const modes = [
+          { id: 'oled', label: 'OLED Black', desc: 'True #000000 AMOLED canvas', bg: '#000000', card: '#121722' },
+          { id: 'dark', label: 'Regular Dark', desc: 'Comfortable slate-navy dark', bg: '#11141b', card: '#202735' },
+          { id: 'light', label: 'Crisp Light', desc: 'High-contrast daylight surface', bg: '#f4f6fa', card: '#ffffff' },
+          { id: 'system', label: 'System Default', desc: 'Matches OS appearance', bg: '#283142', card: '#94a3b8' }
+        ];
+        const tGrid = el('div', { class: 'theme-grid' });
+        modes.forEach(m => {
+          tGrid.appendChild(el('button', {
+            class: 'theme-card' + (state.themeMode === m.id ? ' active' : ''),
+            onclick: () => { applyTheme(m.id); renderRoute(); showToast('Theme: ' + m.label); }
+          }, [
+            el('div', { class: 'swatch', style: 'background:' + m.bg }, [
+              el('div', { class: 'swatch-in', style: 'background:' + m.card })
+            ]),
+            el('div', { style: 'font-weight:700;font-size:14px;' }, m.label),
+            el('div', { style: 'font-size:12px;color:var(--text-muted);margin-top:2px;' }, m.desc)
+          ]));
+        });
+        viewRoot.appendChild(tGrid);
+
+        // Personal Gemini Key
+        viewRoot.appendChild(el('div', { class: 'section-head' }, [el('h2', null, dict.sectionAiKey)]));
+        const keyInput = el('input', {
+          class: 'input',
+          type: 'password',
+          placeholder: 'Paste your Google AI Studio Gemini API key...',
+          value: localStorage.getItem(STORAGE_KEYS.geminiKey) || ''
+        });
+        const modelSel = el('select', { class: 'select', style: 'max-width:220px;' }, [
+          el('option', { value: 'gemini-2.5-flash' }, 'gemini-2.5-flash'),
+          el('option', { value: 'gemini-2.5-pro' }, 'gemini-2.5-pro')
+        ]);
+        modelSel.value = localStorage.getItem(STORAGE_KEYS.geminiModel) || 'gemini-2.5-flash';
+
+        viewRoot.appendChild(el('div', { class: 'card' }, [
+          el('p', { class: 'card-desc' }, 'Your AI key stays privately in this browser only and talks directly to Google when you ask a question.'),
+          el('div', { class: 'input-row', style: 'margin-bottom:0;' }, [keyInput, modelSel]),
+          el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;' }, [
+            el('button', {
+              class: 'btn btn-primary',
+              onclick: () => {
+                localStorage.setItem(STORAGE_KEYS.geminiKey, keyInput.value.trim());
+                localStorage.setItem(STORAGE_KEYS.geminiModel, modelSel.value);
+                showToast(keyInput.value.trim() ? 'AI key saved' : 'Key cleared');
+              }
+            }, 'Save Key'),
+            el('button', {
+              class: 'btn btn-danger',
+              onclick: () => {
+                localStorage.removeItem(STORAGE_KEYS.geminiKey);
+                keyInput.value = '';
+                showToast('AI key removed');
+              }
+            }, 'Remove'),
+            el('a', { class: 'btn btn-secondary', href: 'https://aistudio.google.com/apikey', target: '_blank', rel: 'noopener noreferrer' }, 'Get Key ↗')
+          ])
+        ]));
+
+        // Custom APIs & Extra Feeds
+        viewRoot.appendChild(el('div', { class: 'section-head' }, [el('h2', null, dict.sectionFeeds)]));
+        const apiNameIn = el('input', { class: 'input', type: 'text', placeholder: 'Feed name (e.g. DEV.to, Spaceflight News)' });
+        const apiUrlIn = el('input', { class: 'input', type: 'url', placeholder: 'Website feed link (https://...)' });
+        const apiFmtSel = el('select', { class: 'select', style: 'max-width:170px;' }, [
+          el('option', { value: 'auto' }, 'Auto detect'),
+          el('option', { value: 'json' }, 'App data (JSON)'),
+          el('option', { value: 'rss' }, 'News feed (RSS)')
+        ]);
+        const apiHeaderIn = el('input', { class: 'input', type: 'text', placeholder: 'Optional key label (leave blank if free)' });
+        const apiSecretIn = el('input', { class: 'input', type: 'password', placeholder: 'Optional key (stays in this browser)' });
+        const apiStatusEl = el('div');
+
+        const presetRow = el('div', { class: 'chip-row' });
+        WEB_API_PRESETS.forEach(p => {
+          presetRow.appendChild(el('button', {
+            class: 'chip',
+            onclick: () => {
+              apiNameIn.value = p.name;
+              apiUrlIn.value = p.url;
+              apiFmtSel.value = p.format;
+            }
+          }, '+ ' + p.name));
+        });
+
+        const addCard = el('div', { class: 'card' }, [
+          el('p', { class: 'card-desc' }, 'Add extra news sites or apps to your Home feed. Note: some websites block web browsers from loading them directly; your keys stay private here.'),
+          presetRow,
+          el('div', { class: 'input-row', style: 'margin-bottom:0;' }, [apiNameIn, apiFmtSel]),
+          el('div', { class: 'input-row', style: 'margin-bottom:0;' }, [apiUrlIn]),
+          el('div', { class: 'input-row', style: 'margin-bottom:0;' }, [apiHeaderIn, apiSecretIn]),
+          el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;' }, [
+            el('button', {
+              class: 'btn btn-primary',
+              onclick: async () => {
+                const nm = apiNameIn.value.trim();
+                const u = apiUrlIn.value.trim();
+                if (!nm) { showToast('Enter a feed name'); return; }
+                const bad = validateCustomHttpsUrl(u);
+                if (bad) { showToast(bad); return; }
+                clearNode(apiStatusEl);
+                apiStatusEl.appendChild(el('div', { class: 'notice' }, 'Checking feed...'));
+                const hdr = apiHeaderIn.value.trim();
+                const sec = apiSecretIn.value.trim();
+                const candidate = {
+                  id: 'wapi_' + Date.now(),
+                  name: nm,
+                  url: u,
+                  format: apiFmtSel.value,
+                  headerName: hdr,
+                  headerPrefix: hdr.toLowerCase() === 'authorization' && !sec.toLowerCase().startsWith('bearer ') ? 'Bearer ' : '',
+                  apiKey: sec,
+                  enabled: true,
+                  lastStatus: 'Testing...'
+                };
+                try {
+                  const items = await fetchCustomApi(candidate);
+                  candidate.lastStatus = 'Connected (' + items.length + ' items)';
+                  state.customApis.unshift(candidate);
+                  persistCustomApis();
+                  delete state.cache.custom_all;
+                  showToast('Added ' + nm);
+                  renderRoute();
+                } catch (err) {
+                  clearNode(apiStatusEl);
+                  apiStatusEl.appendChild(el('div', { class: 'notice err' }, 'Failed to connect: ' + (err.message || 'CORS or network error')));
+                }
+              }
+            }, 'Test & Add API')
+          ]),
+          apiStatusEl
+        ]);
+        viewRoot.appendChild(addCard);
+
+        if (state.customApis.length) {
+          const listCard = el('div', { class: 'card', style: 'margin-top:12px;' });
+          state.customApis.forEach(src => {
+            listCard.appendChild(el('div', { class: 'table-row' }, [
+              el('div', { style: 'min-width:0;flex:1;' }, [
+                el('strong', null, src.name),
+                el('div', { style: 'font-size:12px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;' }, src.url),
+                el('div', { style: 'font-size:11.5px;color:var(--primary);margin-top:2px;' }, src.lastStatus + (src.apiKey ? ' · Key saved' : ''))
+              ]),
+              el('div', { style: 'display:flex;gap:6px;flex-shrink:0;' }, [
+                el('button', {
+                  class: 'btn btn-secondary',
+                  style: 'min-height:36px;padding:6px 10px;',
+                  onclick: () => {
+                    src.enabled = !src.enabled;
+                    persistCustomApis();
+                    delete state.cache.custom_all;
+                    renderRoute();
+                  }
+                }, src.enabled ? 'On' : 'Off'),
+                el('button', {
+                  class: 'btn btn-danger',
+                  style: 'min-height:36px;padding:6px 10px;',
+                  onclick: () => {
+                    state.customApis = state.customApis.filter(x => x.id !== src.id);
+                    persistCustomApis();
+                    delete state.cache.custom_all;
+                    showToast('Removed ' + src.name);
+                    renderRoute();
+                  }
+                }, 'Remove')
+              ])
+            ]));
+          });
+          viewRoot.appendChild(listCard);
+        }
+
+        // Transparency
+        viewRoot.appendChild(el('div', { class: 'section-head' }, [el('h2', null, 'Data-Source Transparency')]));
+        const sources = [
+          { name: 'Hacker News API', note: 'Top stories, points & comment counts', status: 'LIVE', cls: 'badge-live' },
+          { name: 'GitHub Search API', note: 'Recently created rising repositories', status: 'LIVE', cls: 'badge-live' },
+          { name: 'Wikipedia REST API', note: 'Who Is This? profiles & search context', status: 'LIVE', cls: 'badge-live' },
+          { name: 'Reddit Public JSON', note: 'May be blocked by browser CORS/extensions', status: 'VARIES', cls: 'badge-warn' },
+          { name: 'Social & RSS Platforms', note: 'Direct official links (no fake headlines)', status: 'LINK OUT', cls: 'badge-info' }
+        ];
+        const sCard = el('div', { class: 'card' });
+        sources.forEach(s => {
+          sCard.appendChild(el('div', { class: 'table-row' }, [
+            el('div', null, [
+              el('strong', null, s.name),
+              el('div', { style: 'font-size:12px;color:var(--text-muted);' }, s.note)
+            ]),
+            el('span', { class: 'badge ' + s.cls }, s.status)
+          ]));
+        });
+        viewRoot.appendChild(sCard);
+
+        // About
+        viewRoot.appendChild(el('div', { class: 'section-head' }, [el('h2', null, 'About BALDTRENDS')]));
+        viewRoot.appendChild(el('div', { class: 'card' }, [
+          el('strong', { style: 'font-family:var(--font-display);font-size:17px;' }, 'BALDTRENDS Web v1.0.0'),
+          el('p', { class: 'card-desc' }, 'Standalone HTML companion for PC, Mac, Linux, and mobile browsers. Mirrors the Android app\'s theme system and live-data honesty rules with zero build steps required.'),
+          el('div', { class: 'card-meta' }, [
+            el('span', null, 'Developer: BaldToaster'),
+            el('a', { href: 'mailto:joblessbald1@gmail.com' }, 'joblessbald1@gmail.com')
+          ])
+        ]));
+      }
+
+      function renderRoute() {
+        clearNode(viewRoot);
+        switch (state.route) {
+          case 'home': renderHome(); break;
+          case 'platforms': renderPlatforms(); break;
+          case 'world': renderWorld(); break;
+          case 'news': renderNews(); break;
+          case 'saved': renderSaved(); break;
+          case 'search': renderSearch(); break;
+          case 'whois': renderWhoIs(); break;
+          case 'ai': renderAi(); break;
+          case 'settings': renderSettings(); break;
+          default: renderHome();
+        }
+      }
+
+      document.getElementById('mobile-settings-btn').addEventListener('click', () => navigate('settings'));
+      window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+        if (state.themeMode === 'system') applyTheme('system');
+      });
+
+      function maybeShowFirstVisitLanguageModal() {
+        if (localStorage.getItem(STORAGE_KEYS.lang)) return;
+        let chosen = state.lang || 'en';
+        const backdrop = el('div', { class: 'lang-modal-backdrop' });
+        const modal = el('div', { class: 'lang-modal' });
+        const titleEl = el('h2', { style: 'margin:0 0 6px;font-family:var(--font-display);font-size:24px;' }, 'Choose your language');
+        const subEl = el('p', { class: 'page-sub', style: 'margin:0;' }, 'Pick how you want to read trends & AI explanations.');
+        const grid = el('div', { class: 'lang-grid' });
+        const btn = el('button', { class: 'btn btn-primary', style: 'width:100%;justify-content:center;padding:13px 16px;font-size:15px;' }, 'Continue →');
+
+        const updateSelection = () => {
+          const d = I18N[chosen] || I18N.en;
+          titleEl.textContent = d.sectionLanguage;
+          subEl.textContent = d.languageHint;
+          Array.from(grid.children).forEach(node => {
+            node.classList.toggle('active', node.dataset.code === chosen);
+          });
+        };
+
+        LANG_OPTIONS.forEach(opt => {
+          const card = el('button', {
+            class: 'lang-opt' + (opt.code === chosen ? ' active' : ''),
+            onclick: () => { chosen = opt.code; updateSelection(); }
+          }, [el('span', { style: 'font-size:22px;' }, opt.flag), el('span', null, opt.name)]);
+          card.dataset.code = opt.code;
+          grid.appendChild(card);
+        });
+
+        btn.addEventListener('click', () => {
+          applyLanguage(chosen);
+          backdrop.remove();
+          renderRoute();
+        });
+
+        modal.appendChild(titleEl);
+        modal.appendChild(subEl);
+        modal.appendChild(grid);
+        modal.appendChild(btn);
+        backdrop.appendChild(modal);
+        document.body.appendChild(backdrop);
+      }
+
+      applyTheme(state.themeMode);
+      renderNav();
+      renderRoute();
+      maybeShowFirstVisitLanguageModal();
+    })();
+  </script>
+</body>
+</html>

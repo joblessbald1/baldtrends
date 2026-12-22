@@ -1,0 +1,229 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email_verified == true && (
+          request.auth.token.email == 'baldtoaster1@gmail.com' ||
+          request.auth.token.email == 'nusaibkalady@gmail.com'
+        ))
+      );
+    }
+
+    function isValidSavedItem(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.itemType in ['TREND', 'NEWS', 'PERSON', 'MEME', 'EXPLANATION'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 300 &&
+             data.subtitle is string && data.subtitle.size() <= 500 &&
+             data.source is string && data.source.size() <= 120 &&
+             data.platform is string && data.platform.size() <= 80 &&
+             data.country is string && data.country.size() <= 16 &&
+             data.url is string && data.url.size() <= 1000 &&
+             data.content is string && data.content.size() <= 8000 &&
+             data.dataFreshness is string && data.dataFreshness.size() <= 80 &&
+             data.verifiedSource is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSearchHistory(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.query is string && data.query.size() >= 1 && data.query.size() <= 200 &&
+             data.category is string && data.category.size() <= 60 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPreferences(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.themeMode in ['OLED_BLACK', 'REGULAR_DARK', 'LIGHT', 'SYSTEM'] &&
+             data.selectedCountry is string && data.selectedCountry.size() >= 2 && data.selectedCountry.size() <= 10 &&
+             data.compareCountry is string && data.compareCountry.size() >= 2 && data.compareCountry.size() <= 10 &&
+             data.notifyViral is bool &&
+             data.notifyBreaking is bool &&
+             data.notifyRegional is bool &&
+             data.notifyPersonalities is bool &&
+             data.notifySaved is bool &&
+             data.notifyBriefing is bool &&
+             data.briefingHour is int && data.briefingHour >= 0 && data.briefingHour <= 23 &&
+             data.briefingMinute is int && data.briefingMinute >= 0 && data.briefingMinute <= 59 &&
+             data.quietStartHour is int && data.quietStartHour >= 0 && data.quietStartHour <= 23 &&
+             data.quietEndHour is int && data.quietEndHour >= 0 && data.quietEndHour <= 23 &&
+             data.frequency in ['REALTIME', 'HOURLY', 'DAILY'] &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAlertRecord(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.notifType in ['VIRAL', 'BREAKING', 'REGIONAL', 'PERSONALITY', 'SAVED_TOPIC', 'BRIEFING'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 250 &&
+             data.body is string && data.body.size() <= 1000 &&
+             data.source is string && data.source.size() <= 120 &&
+             data.country is string && data.country.size() <= 16 &&
+             data.url is string && data.url.size() <= 1000 &&
+             data.readFlag is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidFeedback(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.reportType in ['FEEDBACK', 'BUG', 'DATA_ISSUE'] &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 160 &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 3000 &&
+             data.appVersion is string && data.appVersion.size() >= 1 && data.appVersion.size() <= 32 &&
+             data.status in ['OPEN', 'REVIEWED', 'RESOLVED'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCustomApi(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.url is string && data.url.size() >= 9 && data.url.size() <= 1000 &&
+             data.url.matches('^https://.*') &&
+             data.format in ['AUTO', 'JSON', 'RSS'] &&
+             data.authHeaderName is string && data.authHeaderName.size() <= 80 &&
+             data.authHeaderPrefix is string && data.authHeaderPrefix.size() <= 40 &&
+             data.requiresKey is bool &&
+             data.enabled is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isOwner(adminUid);
+      allow list, create, update, delete: if false;
+    }
+
+    match /users/{userId}/saved_items/{itemId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(itemId);
+      allow create: if isOwner(userId) &&
+                       isValidId(itemId) &&
+                       incoming().keys().hasAll(['userId', 'itemType', 'title', 'subtitle', 'source', 'platform', 'country', 'url', 'content', 'dataFreshness', 'verifiedSource', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'itemType', 'title', 'subtitle', 'source', 'platform', 'country', 'url', 'content', 'dataFreshness', 'verifiedSource', 'createdAt', 'updatedAt']) &&
+                       isValidSavedItem(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(itemId) &&
+                       isValidSavedItem(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subtitle', 'content', 'dataFreshness', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(itemId);
+    }
+
+    match /users/{userId}/search_history/{entryId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(entryId);
+      allow create: if isOwner(userId) &&
+                       isValidId(entryId) &&
+                       incoming().keys().hasAll(['userId', 'query', 'category', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'query', 'category', 'createdAt', 'updatedAt']) &&
+                       isValidSearchHistory(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(entryId) &&
+                       isValidSearchHistory(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['query', 'category', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(entryId);
+    }
+
+    match /users/{userId}/settings/{settingId} {
+      allow get: if isOwner(userId) && isValidId(settingId) && settingId == 'preferences';
+      allow list: if false;
+      allow create: if isOwner(userId) &&
+                       settingId == 'preferences' &&
+                       incoming().keys().hasAll(['userId', 'themeMode', 'selectedCountry', 'compareCountry', 'notifyViral', 'notifyBreaking', 'notifyRegional', 'notifyPersonalities', 'notifySaved', 'notifyBriefing', 'briefingHour', 'briefingMinute', 'quietStartHour', 'quietEndHour', 'frequency', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'themeMode', 'selectedCountry', 'compareCountry', 'notifyViral', 'notifyBreaking', 'notifyRegional', 'notifyPersonalities', 'notifySaved', 'notifyBriefing', 'briefingHour', 'briefingMinute', 'quietStartHour', 'quietEndHour', 'frequency', 'updatedAt']) &&
+                       isValidPreferences(incoming());
+      allow update: if isOwner(userId) &&
+                       settingId == 'preferences' &&
+                       isValidPreferences(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['themeMode', 'selectedCountry', 'compareCountry', 'notifyViral', 'notifyBreaking', 'notifyRegional', 'notifyPersonalities', 'notifySaved', 'notifyBriefing', 'briefingHour', 'briefingMinute', 'quietStartHour', 'quietEndHour', 'frequency', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /users/{userId}/notifications/{notifId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(notifId);
+      allow create: if isOwner(userId) &&
+                       isValidId(notifId) &&
+                       incoming().keys().hasAll(['userId', 'notifType', 'title', 'body', 'source', 'country', 'url', 'readFlag', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'notifType', 'title', 'body', 'source', 'country', 'url', 'readFlag', 'createdAt', 'updatedAt']) &&
+                       isValidAlertRecord(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(notifId) &&
+                       isValidAlertRecord(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['readFlag', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(notifId);
+    }
+
+    match /users/{userId}/custom_apis/{apiId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(apiId);
+      allow create: if isOwner(userId) &&
+                       isValidId(apiId) &&
+                       incoming().keys().hasAll(['userId', 'name', 'url', 'format', 'authHeaderName', 'authHeaderPrefix', 'requiresKey', 'enabled', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'name', 'url', 'format', 'authHeaderName', 'authHeaderPrefix', 'requiresKey', 'enabled', 'createdAt', 'updatedAt']) &&
+                       isValidCustomApi(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(apiId) &&
+                       isValidCustomApi(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'url', 'format', 'authHeaderName', 'authHeaderPrefix', 'requiresKey', 'enabled', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(apiId);
+    }
+
+    match /feedback_reports/{reportId} {
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow get: if isSignedIn() && isValidId(reportId) && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() &&
+                       isValidId(reportId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'OPEN' &&
+                       incoming().keys().hasAll(['userId', 'reportType', 'subject', 'message', 'appVersion', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'reportType', 'subject', 'message', 'appVersion', 'status', 'createdAt', 'updatedAt']) &&
+                       isValidFeedback(incoming());
+      allow update: if isSignedIn() &&
+                       isValidId(reportId) &&
+                       isAdmin() &&
+                       isValidFeedback(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(reportId) && isAdmin();
+    }
+  }
+}
