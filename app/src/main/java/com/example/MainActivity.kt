@@ -213,6 +213,7 @@ fun BaldTrendsApp(viewModel: BaldTrendsViewModel) {
     val cloudSearchHistory by viewModel.cloudSearchHistory.collectAsStateWithLifecycle()
     val alerts by viewModel.alerts.collectAsStateWithLifecycle()
     val adminFeedback by viewModel.adminFeedback.collectAsStateWithLifecycle()
+    val isAdmin by viewModel.isAdmin.collectAsStateWithLifecycle()
     val sourceHealth by viewModel.sourceHealth.collectAsStateWithLifecycle()
     val toastMessage by viewModel.toastMessage.collectAsStateWithLifecycle()
 
@@ -695,7 +696,7 @@ fun BaldTrendsApp(viewModel: BaldTrendsViewModel) {
                                     apiKeyMeta = apiKeyMeta,
                                     customApiCount = customApis.size,
                                     currentUser = currentUser,
-                                    isAdmin = viewModel.isCurrentUserAdmin(),
+                                    isAdmin = isAdmin,
                                     sourceHealth = sourceHealth,
                                     onChangeTheme = { viewModel.setThemeMode(it) },
                                     onChangeLanguage = { viewModel.setAppLanguage(it) },
@@ -722,7 +723,7 @@ fun BaldTrendsApp(viewModel: BaldTrendsViewModel) {
 
                                 AppRoute.DEV_DASHBOARD -> DeveloperDashboardScreen(
                                     currentUser = currentUser,
-                                    isAdmin = viewModel.isCurrentUserAdmin(),
+                                    isAdmin = isAdmin,
                                     sourceHealth = sourceHealth,
                                     feedbackReports = adminFeedback,
                                     onAuthSuccess = { currentUser = Firebase.auth.currentUser },

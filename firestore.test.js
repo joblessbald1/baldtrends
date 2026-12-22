@@ -10,7 +10,7 @@ let testEnv;
 const PROJECT_ID = process.env.GCP_PROJECT || "demo-no-project";
 const ALICE_UID = "alice_123";
 const BOB_UID = "bob_456";
-const ADMIN_EMAIL = "baldtoaster1@gmail.com";
+const ADMIN_UID = "admin_1";
 
 const [emulatorHost, emulatorPortStr] = (process.env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8085").split(":");
 const emulatorPort = parseInt(emulatorPortStr, 10);
@@ -118,12 +118,16 @@ test("Preferences read/write scoped to owner", async () => {
   await assertFails(aliceDb.collection("users").doc(ALICE_UID).collection("settings").doc("other_doc").set(prefs));
 });
 
-test("Feedback reports enforce user ownership and verified admin access", async () => {
+test("Feedback reports enforce user ownership and role-based admin access", async () => {
   const aliceDb = testEnv.authenticatedContext(ALICE_UID, { email: "alice@example.com", email_verified: true }).firestore();
   const bobDb = testEnv.authenticatedContext(BOB_UID, { email: "bob@example.com", email_verified: true }).firestore();
-  const spoofAdminDb = testEnv.authenticatedContext("spoof_1", { email: ADMIN_EMAIL, email_verified: false }).firestore();
-  const adminDb = testEnv.authenticatedContext("admin_1", { email: ADMIN_EMAIL, email_verified: true }).firestore();
+  const nonAdminDb = testEnv.authenticatedContext("spoof_1", { email: "spoof@example.com", email_verified: true }).firestore();
+  const adminDb = testEnv.authenticatedContext(ADMIN_UID, { email: "admin@example.com", email_verified: true }).firestore();
   const now = new Date(Date.now() - 2000);
+
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    await ctx.firestore().collection("admins").doc(ADMIN_UID).set({ role: "admin" });
+  });
 
   await assertSucceeds(
     aliceDb.collection("feedback_reports").doc("rep_1").set({
@@ -147,11 +151,11 @@ test("Feedback reports enforce user ownership and verified admin access", async 
   await assertFails(aliceDb.collection("feedback_reports").get());
   await assertFails(bobDb.collection("feedback_reports").doc("rep_1").get());
 
-  // Unverified spoofed email cannot list or update
-  await assertFails(spoofAdminDb.collection("feedback_reports").get());
-  await assertFails(spoofAdminDb.collection("feedback_reports").doc("rep_1").update({ status: "REVIEWED", updatedAt: new Date(Date.now() - 500) }));
+  // Non-admin user cannot list or update even with verified email
+  await assertFails(nonAdminDb.collection("feedback_reports").get());
+  await assertFails(nonAdminDb.collection("feedback_reports").doc("rep_1").update({ status: "REVIEWED", updatedAt: new Date(Date.now() - 500) }));
 
-  // Verified admin can list and update status
+  // Role-based admin (/admins/{uid}) can list and update status
   await assertSucceeds(adminDb.collection("feedback_reports").get());
   await assertSucceeds(adminDb.collection("feedback_reports").doc("rep_1").update({ status: "REVIEWED", updatedAt: new Date(Date.now() - 500) }));
 });

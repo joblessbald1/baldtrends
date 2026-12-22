@@ -239,6 +239,9 @@ class BaldTrendsViewModel(
     private val _adminFeedback = MutableStateFlow<List<FeedbackReportRecord>>(emptyList())
     val adminFeedback: StateFlow<List<FeedbackReportRecord>> = _adminFeedback.asStateFlow()
 
+    private val _isAdmin = MutableStateFlow(false)
+    val isAdmin: StateFlow<Boolean> = _isAdmin.asStateFlow()
+
     private val _toastMessage = MutableStateFlow<String?>(null)
     val toastMessage: StateFlow<String?> = _toastMessage.asStateFlow()
 
@@ -635,6 +638,7 @@ class BaldTrendsViewModel(
             _cloudSearchHistory.value = emptyList()
             _alerts.value = emptyList()
             _adminFeedback.value = emptyList()
+            _isAdmin.value = false
             return
         }
 
@@ -724,8 +728,10 @@ class BaldTrendsViewModel(
                 }
         }
 
-        if (firestoreRepo.isCurrentUserAdmin()) {
-            adminFeedbackJob = viewModelScope.launch {
+        adminFeedbackJob = viewModelScope.launch {
+            val admin = firestoreRepo.refreshAdminStatus(uid)
+            _isAdmin.value = admin
+            if (admin) {
                 firestoreRepo.observeFeedbackReportsForAdmin(uid)
                     .catch { error ->
                         val fe = generateSequence(error) { it.cause }

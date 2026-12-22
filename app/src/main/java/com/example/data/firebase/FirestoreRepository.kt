@@ -25,11 +25,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 
-private val VERIFIED_ADMIN_EMAILS = setOf(
-    "baldtoaster1@gmail.com",
-    "nusaibkalady@gmail.com"
-)
-
 class FirestoreRepository(private val db: FirebaseFirestore) {
     constructor(context: Context) : this(
         FirebaseFirestore.getInstance(
@@ -39,14 +34,34 @@ class FirestoreRepository(private val db: FirebaseFirestore) {
 
     private val auth = Firebase.auth
 
+    @Volatile
+    private var verifiedAdminUid: String? = null
+
     private fun requireUserId(): String =
         auth.currentUser?.uid
             ?: throw IllegalStateException("Please sign in with Google to use cloud sync.")
 
     fun isCurrentUserAdmin(): Boolean {
-        val user = auth.currentUser ?: return false
-        val email = user.email?.lowercase() ?: return false
-        return user.isEmailVerified && email in VERIFIED_ADMIN_EMAILS
+        val uid = auth.currentUser?.uid ?: return false
+        return verifiedAdminUid == uid
+    }
+
+    suspend fun refreshAdminStatus(uid: String?): Boolean {
+        if (uid.isNullOrBlank() || auth.currentUser?.uid != uid) {
+            verifiedAdminUid = null
+            return false
+        }
+        return try {
+            val snap = db.collection("admins").document(uid).get().await()
+            val isAdmin = snap.exists()
+            verifiedAdminUid = if (isAdmin) uid else null
+            isAdmin
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            verifiedAdminUid = null
+            false
+        }
     }
 
     fun observeSavedItems(uid: String): Flow<List<SavedItemRecord>> = flow {
